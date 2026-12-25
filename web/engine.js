@@ -529,15 +529,15 @@
 
     let conclusion = "";
     if (remainingKcal > 0 && overBudget <= 0) {
-      conclusion = `可选！本组合共约 ${summary.totalKcal} kcal、蛋白 ${summary.totalProtein.toFixed(1)} g，位于剩余预算 ${remainingKcal} kcal 内（还余 ${-overBudget} kcal）。`;
+      conclusion = `可选，共 ${summary.totalKcal} kcal、蛋白 ${summary.totalProtein.toFixed(1)} g（还余 ${-overBudget} kcal）。`;
     } else if (remainingKcal > 0 && overBudget > 0) {
-      conclusion = `注意超预算：本组合约 ${summary.totalKcal} kcal（蛋白 ${summary.totalProtein.toFixed(1)} g），超出当前剩余预算 ${remainingKcal} kcal 约 ${overBudget} kcal，建议参考下方替换项控量。`;
+      conclusion = `超出剩余预算 ${overBudget} kcal：共 ${summary.totalKcal} kcal、蛋白 ${summary.totalProtein.toFixed(1)} g，建议参考下方替换或减量。`;
     } else {
-      conclusion = `核算完成：本组合约 ${summary.totalKcal} kcal、蛋白 ${summary.totalProtein.toFixed(1)} g（已设置剩余预算为 0，仅作单餐参考）。`;
+      conclusion = `共 ${summary.totalKcal} kcal、蛋白 ${summary.totalProtein.toFixed(1)} g。`;
     }
 
     if (summary.highOilItems.length) {
-      conclusion += ` 含高油/高糖风险菜：${summary.highOilItems.map((i) => i.name).join("、")}。`;
+      conclusion += ` 注意高油/糖项：${summary.highOilItems.map((i) => i.name).join("、")}。`;
     }
 
     return {
@@ -604,7 +604,7 @@
         mode: "compare",
         query: `${textA} vs ${textB}`,
         rule: g5,
-        matchedTerm: `${missingLabel} 未命中 60 条营养参考库`,
+        matchedTerm: `${missingLabel} 暂未收录`,
         unmatchedSegments: [...resA.unmatchedSegments, ...resB.unmatchedSegments],
         budgetWarning: hard.budgetWarning,
         elapsedMs: Math.max(1, Math.round((typeof performance !== "undefined" ? performance.now() : Date.now()) - t0))
@@ -636,7 +636,7 @@
     const fiveDayDiff = kcalDiff * 5;
 
     const wNames = (winner === "A" ? resA.matched : resB.matched).map((e) => e.item.name).join(" + ");
-    const conclusion = `推荐选项 ${winner}（${wNames}）：相比选项 ${loser} 少 ${kcalDiff} kcal、脂肪少 ${fatDiff.toFixed(1)} g、蛋白${proteinDiff >= 0 ? "多" : "少"} ${Math.abs(proteinDiff).toFixed(1)} g；连续 5 天累计省 ${fiveDayDiff} kcal。`;
+    const conclusion = `推荐选项 ${winner}（${wNames}）：少 ${kcalDiff} kcal、脂肪少 ${fatDiff.toFixed(1)} g、蛋白${proteinDiff >= 0 ? "多" : "少"} ${Math.abs(proteinDiff).toFixed(1)} g，5 天省 ${fiveDayDiff} kcal。`;
 
     return {
       view: "result",
@@ -788,7 +788,7 @@
       proteinGap: gap,
       budgetWarning: budgetCheck.level === "warning" ? budgetCheck.message : null,
       plans,
-      conclusion: `按剩余预算 ${maxKcal} kcal（蛋白缺口 ${gap.toFixed(1)} g），已从 60 条营养库两两穷举出 ${plans.length} 套可核对组合，点击任意方案可查看逐项依据。`
+      conclusion: `按剩余 ${maxKcal} kcal、蛋白缺口 ${gap.toFixed(1)} g，为你挑出 ${plans.length} 套搭配，点击可看明细。`
     };
   }
 

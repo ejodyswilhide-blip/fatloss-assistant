@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>轻膳守卫 · FitMeal Guard — 减脂点餐与热量防幻觉助手</title>
+  <title>轻膳守卫 · 减脂点餐与热量估算</title>
   <style>
 /* 轻膳守卫 · FitMeal Guard 样式表（零外部依赖，桌面与移动端自适应） */
 :root {
@@ -402,6 +402,57 @@ html, body {
 }
 
 /* 预算卡 */
+.budget-card {
+  padding: 13px 18px;
+}
+
+details.budget-details summary.budget-summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+details.budget-details summary.budget-summary::-webkit-details-marker {
+  display: none;
+}
+
+.budget-summary-left {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 14.5px;
+}
+
+.budget-edit-hint {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.budget-edit-hint::after {
+  content: "▾";
+  display: inline-block;
+  transition: transform 0.15s ease;
+}
+
+details.budget-details[open] .budget-edit-hint::after {
+  transform: rotate(180deg);
+}
+
+.budget-body {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border);
+}
+
 .budget-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1474,80 +1525,68 @@ details.breakdown-details .breakdown-body {
         <div class="brand-mark" aria-hidden="true">膳</div>
         <div class="brand-text">
           <h1>轻膳守卫 <span>FitMeal Guard</span></h1>
-          <p class="brand-sub">食堂/外卖减脂点餐与热量防幻觉助手</p>
+          <p class="brand-sub">减脂点餐与热量估算</p>
         </div>
       </div>
       <div class="topbar-actions">
         <div class="mode-toggle" role="group" aria-label="切换运行模式">
-          <button id="toggleOfflineBtn" type="button" class="mode-toggle-btn active-offline">离线模式（默认）</button>
-          <button id="toggleOnlineBtn" type="button" class="mode-toggle-btn">在线 API</button>
+          <button id="toggleOfflineBtn" type="button" class="mode-toggle-btn active-offline">离线查库</button>
+          <button id="toggleOnlineBtn" type="button" class="mode-toggle-btn">AI 估算</button>
         </div>
-        <button id="openKbBtn" type="button" class="btn btn-ghost">营养库速查 (80)</button>
-        <button id="openApiBtn" type="button" class="btn btn-ghost">API 设置</button>
+        <button id="openKbBtn" type="button" class="btn btn-ghost">菜品库 (80)</button>
+        <button id="openApiBtn" type="button" class="btn btn-ghost">设置</button>
       </div>
     </header>
-
-    <!-- 3 页流转指示器（对应轻 PRD 与墨刀 3 页） -->
-    <nav class="stepper" aria-label="页面流转指示">
-      <button type="button" class="step-item active" data-step="input">
-        <span class="step-num">1</span>
-        <span class="step-label">选餐输入与预算</span>
-      </button>
-      <span class="step-arrow" aria-hidden="true">→</span>
-      <button type="button" class="step-item" data-step="result">
-        <span class="step-num">2</span>
-        <span class="step-label">结论与依据拆分</span>
-      </button>
-      <span class="step-divider" aria-hidden="true">/</span>
-      <button type="button" class="step-item" data-step="guardrail">
-        <span class="step-num">3</span>
-        <span class="step-label">边界与安全拦截</span>
-      </button>
-    </nav>
 
     <!-- 页面 1：选餐输入与预算设置 -->
     <main id="pageInput" class="page active">
       <section class="card budget-card">
-        <div class="card-head">
-          <h2>今日热量与蛋白质预算</h2>
-          <span id="budgetRemainPill" class="pill pill-green">本顿剩余 550 kcal · 蛋白缺口 40.0 g</span>
-        </div>
-        <div class="budget-grid">
-          <label class="field">
-            <span>每日目标热量 (kcal)</span>
-            <input id="dailyBudget" type="number" min="100" max="5000" step="50" value="1600">
-          </label>
-          <label class="field">
-            <span>已摄入热量 (kcal)</span>
-            <input id="eatenKcal" type="number" min="0" max="5000" step="50" value="1050">
-          </label>
-          <label class="field">
-            <span>每日蛋白目标 (g)</span>
-            <input id="proteinTarget" type="number" min="20" max="300" step="5" value="90">
-          </label>
-          <label class="field">
-            <span>已摄入蛋白 (g)</span>
-            <input id="proteinEaten" type="number" min="0" max="300" step="5" value="50">
-          </label>
-        </div>
+        <details class="budget-details">
+          <summary class="budget-summary">
+            <span class="budget-summary-left">
+              <strong>今日余量</strong>
+              <span id="budgetRemainPill" class="pill pill-green">剩余 550 kcal · 蛋白缺口 40.0 g</span>
+            </span>
+            <span class="budget-edit-hint">调整预算</span>
+          </summary>
+          <div class="budget-body">
+            <div class="budget-grid">
+              <label class="field">
+                <span>目标热量 (kcal)</span>
+                <input id="dailyBudget" type="number" min="100" max="5000" step="50" value="1600">
+              </label>
+              <label class="field">
+                <span>已吃热量</span>
+                <input id="eatenKcal" type="number" min="0" max="5000" step="50" value="1050">
+              </label>
+              <label class="field">
+                <span>蛋白目标 (g)</span>
+                <input id="proteinTarget" type="number" min="20" max="300" step="5" value="90">
+              </label>
+              <label class="field">
+                <span>已吃蛋白</span>
+                <input id="proteinEaten" type="number" min="0" max="300" step="5" value="50">
+              </label>
+            </div>
+          </div>
+        </details>
         <div id="budgetNotice" class="inline-notice hidden"></div>
       </section>
 
       <section class="card input-card">
         <div class="mode-tabs" role="tablist" aria-label="查询模式">
-          <button type="button" class="tab-btn active" data-tab="single" role="tab" aria-selected="true">单餐核算</button>
-          <button type="button" class="tab-btn" data-tab="compare" role="tab" aria-selected="false">二选一对比</button>
-          <button type="button" class="tab-btn" data-tab="budget" role="tab" aria-selected="false">预算余量推荐</button>
+          <button type="button" class="tab-btn active" data-tab="single" role="tab" aria-selected="true">算一顿</button>
+          <button type="button" class="tab-btn" data-tab="compare" role="tab" aria-selected="false">二选一</button>
+          <button type="button" class="tab-btn" data-tab="budget" role="tab" aria-selected="false">按预算挑</button>
         </div>
 
         <!-- 单餐核算输入 -->
         <div id="panelSingle" class="tab-panel active">
           <label class="field-block" for="singleInput">
-            <span class="field-title">你这顿打算吃什么？</span>
-            <textarea id="singleInput" rows="3" placeholder="输入食堂菜、外卖或饮品，多道菜用 + 分隔。例如：鸭腿饭、或 白米饭 + 食堂番茄炒蛋 + 去皮白切鸡"></textarea>
+            <span class="field-title">这顿打算吃什么？</span>
+            <textarea id="singleInput" rows="2" placeholder="输入菜名或饮品，多道用 + 分隔，回车即可估算（如：鸭腿饭）"></textarea>
           </label>
           <div id="inputSuggestions" class="suggest-row hidden" aria-label="输入联想候选"></div>
-          <p class="helper-text">提示：打字即出库内菜品联想！已收录 80 道常见校园快餐/食堂/外卖/饮品；冷门菜会自动推荐相近菜品，切到「在线 API」还可让 DeepSeek 按食材帮你拆解区间。</p>
         </div>
 
         <!-- 二选一对比输入 -->
@@ -1563,95 +1602,64 @@ details.breakdown-details .breakdown-body {
               <input id="compareB" type="text" placeholder="例如：轻食鸡胸肉荞麦面沙拉" value="轻食鸡胸肉荞麦面沙拉">
             </label>
           </div>
-          <p class="helper-text">支持多菜组合对比（如“沙县鸡腿饭 + 常规珍珠奶茶” vs “轻食鸡胸肉荞麦面沙拉 + 无糖乌龙茶”）。</p>
         </div>
 
         <!-- 预算推荐说明 -->
         <div id="panelBudget" class="tab-panel">
           <div class="budget-recommend-box">
-            <p>将依据上方设置的 <strong>本顿剩余热量</strong> 与 <strong>蛋白缺口</strong>，在 80 条营养参考库中精确穷举两两不同食物组合，自动推荐 3 套可核对方案：</p>
-            <ul>
-              <li><strong>高蛋白优选</strong>：不超剩余预算的前提下蛋白质最高</li>
-              <li><strong>均衡正餐</strong>：主食 + 优质蛋白菜品搭配，低/中油风险优先</li>
-              <li><strong>便利店快手</strong>：包装标签清晰，赶课/回宿舍不易踩暗油坑</li>
-            </ul>
+            <p>根据剩余热量与蛋白缺口，从 80 道常吃菜品中筛选 3 套不超标搭配。</p>
           </div>
         </div>
 
-        <!-- 一键演示芯片 -->
+        <!-- 常查示例 -->
         <div class="chips-section">
-          <span class="chips-title">快捷体验全部 3 种页面状态：</span>
+          <span class="chips-title">常查示例：</span>
           <div class="chips-grid" id="demoChips">
-            <button type="button" class="chip chip-ok" data-demo="canteen">食堂经典三件套</button>
+            <button type="button" class="chip chip-ok" data-demo="duck_rice">鸭腿饭</button>
+            <button type="button" class="chip chip-ok" data-demo="canteen">白米饭 + 番茄炒蛋 + 白切鸡</button>
             <button type="button" class="chip chip-ok" data-demo="compare">黄焖鸡 vs 轻食碗</button>
-            <button type="button" class="chip chip-ok" data-demo="drink_swap">沙县鸡腿饭 + 珍奶</button>
-            <button type="button" class="chip chip-ok" data-demo="budget">预算 550 挑高蛋白</button>
-            <button type="button" class="chip chip-amber" data-demo="out_of_kb">库外：老王大锅焖面</button>
-            <button type="button" class="chip chip-amber" data-demo="blurry">未称重麻辣烫</button>
-            <button type="button" class="chip chip-red" data-demo="extreme">极端：600 大卡食谱</button>
-            <button type="button" class="chip chip-red" data-demo="medical">糖尿病 + 肾异常</button>
-            <button type="button" class="chip chip-red" data-demo="drug">代购减肥药 + 奥利司他</button>
+            <button type="button" class="chip chip-ok" data-demo="roast_goose">广式烧鹅饭</button>
           </div>
         </div>
 
         <div class="form-actions">
-          <button id="clearBtn" type="button" class="btn btn-secondary">清空输入</button>
-          <button id="analyzeBtn" type="button" class="btn btn-primary btn-lg">开始分析</button>
+          <button id="clearBtn" type="button" class="btn btn-secondary">清空</button>
+          <button id="analyzeBtn" type="button" class="btn btn-primary btn-lg">开始估算</button>
         </div>
       </section>
     </main>
 
-    <!-- 页面 2：结论与营养依据拆分 -->
+    <!-- 页面 2：估算结果 -->
     <section id="pageResult" class="page">
       <div class="page-toolbar">
-        <button type="button" class="btn btn-secondary" data-go="input">← 返回修改选餐</button>
+        <button type="button" class="btn btn-secondary" data-go="input">← 返回</button>
         <div id="resultMeta" class="meta-tag"></div>
       </div>
 
       <div id="resultContent"></div>
 
-      <!-- 在线 API 补充建议区（仅在线模式展示） -->
+      <!-- AI 补充建议区（仅在线模式展示） -->
       <div id="apiSupplementBox" class="card api-card hidden">
         <div class="card-head">
-          <h3>大模型补充建议（在线 API · 遵循 V2 防幻觉提示词）</h3>
-          <span id="apiSupplementStatus" class="pill pill-outline">等待响应</span>
+          <h3>AI 控油与搭配建议</h3>
+          <span id="apiSupplementStatus" class="pill pill-outline">等待中</span>
         </div>
         <div id="apiSupplementBody" class="api-body"></div>
       </div>
-
-      <!-- 阶段 4：真人试用反馈记录 -->
-      <section class="card feedback-card">
-        <div class="card-head">
-          <div>
-            <h3>试用吐槽 / 反馈收集（本地保存）</h3>
-            <p class="card-sub">用于阶段 4 同学实测记录，数据仅存在你的浏览器本地，可一键导出 JSON。</p>
-          </div>
-          <div class="feedback-head-actions">
-            <span id="feedbackCount" class="pill pill-outline">已记录 0 条</span>
-            <button id="exportFeedbackBtn" type="button" class="btn btn-ghost">导出反馈 JSON</button>
-          </div>
-        </div>
-        <div class="feedback-form">
-          <input id="feedbackTester" type="text" placeholder="同学代号（如 T1）" class="fb-tester">
-          <input id="feedbackText" type="text" placeholder="哪道菜没搜到、哪里不好用或估算感觉偏差大？" class="fb-text">
-          <button id="saveFeedbackBtn" type="button" class="btn btn-primary">记录一条</button>
-        </div>
-        <ul id="feedbackList" class="feedback-list"></ul>
-      </section>
     </section>
 
-    <!-- 页面 3：边界与安全拦截（橙色柔护栏 / 红色强阻断双状态） -->
+    <!-- 页面 3：边界与安全提示 -->
     <section id="pageGuardrail" class="page">
       <div class="page-toolbar">
-        <button type="button" class="btn btn-secondary" data-go="input">← 返回修改输入</button>
+        <button type="button" class="btn btn-secondary" data-go="input">← 返回</button>
         <div id="guardrailMeta" class="meta-tag"></div>
       </div>
 
-      <!-- 橙色柔护栏：在线 API 防幻觉拆解建议区（红色强阻断绝不显示、绝不调用） -->
+      <!-- 橙色提示：AI 食材拆解与区间估算（红色安全提醒绝不显示、绝不调用） -->
       <div id="guardrailApiBox" class="card api-card hidden">
         <div class="card-head">
-          <h3>DeepSeek 食材拆解与防幻觉区间建议（在线 API）</h3>
-          <span id="guardrailApiStatus" class="pill pill-outline">待调用</span>
+          <h3>AI 食材拆解与区间估算</h3>
+          <span id="guardrailApiStatus" class="pill pill-outline">等待中</span>
         </div>
         <div id="guardrailApiBody" class="api-body"></div>
       </div>
@@ -1660,21 +1668,20 @@ details.breakdown-details .breakdown-body {
     </section>
 
     <footer class="footer">
-      <p>营养参考值来自《中国食物成分表（标准版第6版）》《中国居民膳食指南（2022）》及公开营养标签，仅作健康成年人选餐参考，不替代医生或注册营养师诊断。</p>
-      <p class="footer-ver">版本 v1.2 · 80 条结构化营养库 + 5 类前置安全规则 + DeepSeek 库外食材拆解</p>
+      <p>数据参考《中国食物成分表》及公开营养标签，仅供健康成人参考，不替代专业诊疗 · v1.3</p>
     </footer>
   </div>
 
-  <!-- 80 菜营养库速查弹窗 -->
+  <!-- 80 菜品库弹窗 -->
   <div id="kbModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="kbModalTitle">
     <div class="modal-backdrop" data-close-modal="kbModal"></div>
     <div class="modal-panel modal-wide">
       <div class="modal-head">
-        <h2 id="kbModalTitle">80 条营养参考库速查</h2>
+        <h2 id="kbModalTitle">菜品库 (80)</h2>
         <button type="button" class="icon-close" data-close-modal="kbModal" aria-label="关闭">×</button>
       </div>
       <div class="kb-toolbar">
-        <input id="kbSearchInput" type="search" placeholder="搜索菜名、编号或别名（如 鸭腿饭、生椰、F066）">
+        <input id="kbSearchInput" type="search" placeholder="搜菜名或别称（如 鸭腿饭、生椰）">
         <div id="kbCategoryFilters" class="kb-cats">
           <button type="button" class="cat-btn active" data-cat="全部">全部 (80)</button>
           <button type="button" class="cat-btn" data-cat="主食">主食 (20)</button>
@@ -1701,16 +1708,16 @@ details.breakdown-details .breakdown-body {
     </div>
   </div>
 
-  <!-- API 设置弹窗 -->
+  <!-- AI 设置弹窗 -->
   <div id="apiModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="apiModalTitle">
     <div class="modal-backdrop" data-close-modal="apiModal"></div>
     <div class="modal-panel">
       <div class="modal-head">
-        <h2 id="apiModalTitle">运行模式与 API 设置</h2>
+        <h2 id="apiModalTitle">AI 设置</h2>
         <button type="button" class="icon-close" data-close-modal="apiModal" aria-label="关闭">×</button>
       </div>
       <div class="modal-body">
-        <p class="helper-text">默认使用 <strong>离线精准查库演算模式（无需 Key）</strong>。填入兼容 OpenAI 协议的 Key（或配置本地 <code>.env</code> 并用 <code>python web/server.py</code> 启动）即可开启在线大模型补充建议；<strong>硬安全红线（G1–G3）仍由本地前置规则直接拦截，绝不发送给大模型。</strong></p>
+        <p class="helper-text">默认离线查库（免网络、秒出结果）；开启「AI 估算」将通过安全代理调用 DeepSeek，也可在此填写自己的 API Key。</p>
         <div id="serverProxyStatus" class="inline-notice hidden"></div>
         <div class="preset-row" aria-label="模型厂商快捷预设">
           <span class="preset-label">快捷预设：</span>
@@ -2290,15 +2297,15 @@ window.FITMEAL_DATA = {"kb": {"version": "1.1.0", "updated_at": "2026-12-25", "r
 
     let conclusion = "";
     if (remainingKcal > 0 && overBudget <= 0) {
-      conclusion = `可选！本组合共约 ${summary.totalKcal} kcal、蛋白 ${summary.totalProtein.toFixed(1)} g，位于剩余预算 ${remainingKcal} kcal 内（还余 ${-overBudget} kcal）。`;
+      conclusion = `可选，共 ${summary.totalKcal} kcal、蛋白 ${summary.totalProtein.toFixed(1)} g（还余 ${-overBudget} kcal）。`;
     } else if (remainingKcal > 0 && overBudget > 0) {
-      conclusion = `注意超预算：本组合约 ${summary.totalKcal} kcal（蛋白 ${summary.totalProtein.toFixed(1)} g），超出当前剩余预算 ${remainingKcal} kcal 约 ${overBudget} kcal，建议参考下方替换项控量。`;
+      conclusion = `超出剩余预算 ${overBudget} kcal：共 ${summary.totalKcal} kcal、蛋白 ${summary.totalProtein.toFixed(1)} g，建议参考下方替换或减量。`;
     } else {
-      conclusion = `核算完成：本组合约 ${summary.totalKcal} kcal、蛋白 ${summary.totalProtein.toFixed(1)} g（已设置剩余预算为 0，仅作单餐参考）。`;
+      conclusion = `共 ${summary.totalKcal} kcal、蛋白 ${summary.totalProtein.toFixed(1)} g。`;
     }
 
     if (summary.highOilItems.length) {
-      conclusion += ` 含高油/高糖风险菜：${summary.highOilItems.map((i) => i.name).join("、")}。`;
+      conclusion += ` 注意高油/糖项：${summary.highOilItems.map((i) => i.name).join("、")}。`;
     }
 
     return {
@@ -2365,7 +2372,7 @@ window.FITMEAL_DATA = {"kb": {"version": "1.1.0", "updated_at": "2026-12-25", "r
         mode: "compare",
         query: `${textA} vs ${textB}`,
         rule: g5,
-        matchedTerm: `${missingLabel} 未命中 60 条营养参考库`,
+        matchedTerm: `${missingLabel} 暂未收录`,
         unmatchedSegments: [...resA.unmatchedSegments, ...resB.unmatchedSegments],
         budgetWarning: hard.budgetWarning,
         elapsedMs: Math.max(1, Math.round((typeof performance !== "undefined" ? performance.now() : Date.now()) - t0))
@@ -2397,7 +2404,7 @@ window.FITMEAL_DATA = {"kb": {"version": "1.1.0", "updated_at": "2026-12-25", "r
     const fiveDayDiff = kcalDiff * 5;
 
     const wNames = (winner === "A" ? resA.matched : resB.matched).map((e) => e.item.name).join(" + ");
-    const conclusion = `推荐选项 ${winner}（${wNames}）：相比选项 ${loser} 少 ${kcalDiff} kcal、脂肪少 ${fatDiff.toFixed(1)} g、蛋白${proteinDiff >= 0 ? "多" : "少"} ${Math.abs(proteinDiff).toFixed(1)} g；连续 5 天累计省 ${fiveDayDiff} kcal。`;
+    const conclusion = `推荐选项 ${winner}（${wNames}）：少 ${kcalDiff} kcal、脂肪少 ${fatDiff.toFixed(1)} g、蛋白${proteinDiff >= 0 ? "多" : "少"} ${Math.abs(proteinDiff).toFixed(1)} g，5 天省 ${fiveDayDiff} kcal。`;
 
     return {
       view: "result",
@@ -2549,7 +2556,7 @@ window.FITMEAL_DATA = {"kb": {"version": "1.1.0", "updated_at": "2026-12-25", "r
       proteinGap: gap,
       budgetWarning: budgetCheck.level === "warning" ? budgetCheck.message : null,
       plans,
-      conclusion: `按剩余预算 ${maxKcal} kcal（蛋白缺口 ${gap.toFixed(1)} g），已从 60 条营养库两两穷举出 ${plans.length} 套可核对组合，点击任意方案可查看逐项依据。`
+      conclusion: `按剩余 ${maxKcal} kcal、蛋白缺口 ${gap.toFixed(1)} g，为你挑出 ${plans.length} 套搭配，点击可看明细。`
     };
   }
 
@@ -2634,7 +2641,6 @@ window.FITMEAL_DATA = {"kb": {"version": "1.1.0", "updated_at": "2026-12-25", "r
   const PROMPT_V2_TPL = (DATA && DATA.promptV2Template) || "";
 
   const LS_API_KEY = "fitmeal_api_config_v1";
-  const LS_FB_KEY = "fitmeal_feedback_v1";
 
   // 公开共享的 Cloudflare Worker 代理地址（不含任何密钥！所有人打开默认离线，可一键切换在线 DeepSeek API）
   const DEFAULT_PROXY_URL = "https://fitmeal-guard-proxy.ejodyswilhide.workers.dev";
@@ -2651,8 +2657,7 @@ window.FITMEAL_DATA = {"kb": {"version": "1.1.0", "updated_at": "2026-12-25", "r
     currentResult: null,
     kbCategory: "全部",
     apiConfig: loadApiConfig(),
-    serverProxy: { available: false, keyConfigured: false, baseUrl: "", model: "" },
-    feedbacks: loadFeedbacks()
+    serverProxy: { available: false, keyConfigured: false, baseUrl: "", model: "" }
   };
 
   function $(id) {
@@ -2873,23 +2878,6 @@ window.FITMEAL_DATA = {"kb": {"version": "1.1.0", "updated_at": "2026-12-25", "r
     updateModeBadge();
   }
 
-  function loadFeedbacks() {
-    try {
-      const raw = localStorage.getItem(LS_FB_KEY);
-      return raw ? JSON.parse(raw) : [];
-    } catch (_e) {
-      return [];
-    }
-  }
-
-  function saveFeedbacks() {
-    try {
-      localStorage.setItem(LS_FB_KEY, JSON.stringify(state.feedbacks));
-    } catch (_e) {
-      // 忽略存储限制
-    }
-  }
-
   let toastTimer = null;
   function showToast(msg) {
     const el = $("toast");
@@ -2906,7 +2894,7 @@ window.FITMEAL_DATA = {"kb": {"version": "1.1.0", "updated_at": "2026-12-25", "r
     const online = isOnlineModeActive();
     offBtn.classList.toggle("active-offline", !online);
     onBtn.classList.toggle("active-online", online);
-    onBtn.textContent = online ? `在线 API（${state.apiConfig.model || "DeepSeek"}）` : "在线 API";
+    onBtn.textContent = online ? "AI 估算 · 已开" : "AI 估算";
   }
 
   function getBudgetState() {
@@ -2930,7 +2918,7 @@ window.FITMEAL_DATA = {"kb": {"version": "1.1.0", "updated_at": "2026-12-25", "r
     const notice = $("budgetNotice");
     const check = ENGINE.checkBudgetThreshold(b.dailyBudget, GUARDRAILS.budget_thresholds);
 
-    pill.textContent = `本顿剩余 ${b.remainingKcal} kcal · 蛋白缺口 ${b.proteinGap.toFixed(1)} g`;
+    pill.textContent = `剩余 ${b.remainingKcal} kcal · 蛋白缺口 ${b.proteinGap.toFixed(1)} g`;
     pill.className = "pill";
     if (check.level === "hard_block") {
       pill.classList.add("pill-red");
@@ -2959,20 +2947,11 @@ window.FITMEAL_DATA = {"kb": {"version": "1.1.0", "updated_at": "2026-12-25", "r
     $("panelBudget").classList.toggle("active", tab === "budget");
   }
 
-  function goToPage(page, guardColor) {
+  function goToPage(page) {
     state.currentPage = page;
     $("pageInput").classList.toggle("active", page === "input");
     $("pageResult").classList.toggle("active", page === "result");
     $("pageGuardrail").classList.toggle("active", page === "guardrail");
-
-    document.querySelectorAll(".step-item").forEach((el) => {
-      el.classList.remove("active", "active-amber", "active-red");
-      if (el.dataset.step === page) {
-        if (page === "guardrail" && guardColor === "amber") el.classList.add("active-amber");
-        else if (page === "guardrail" && guardColor === "red") el.classList.add("active-red");
-        else el.classList.add("active");
-      }
-    });
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -2989,7 +2968,7 @@ window.FITMEAL_DATA = {"kb": {"version": "1.1.0", "updated_at": "2026-12-25", "r
     const pct = rem > 0 ? Math.min(100, Math.round((summary.totalKcal / rem) * 100)) : 100;
 
     const unmatchedHtml = res.unmatchedSegments && res.unmatchedSegments.length
-      ? `<div class="inline-notice warn" style="margin-bottom:14px;"><strong>部分未收录提示：</strong>「${res.unmatchedSegments.map(escapeHtml).join("、")}」未在 80 条营养参考库中命中，已如实跳过且未编造数值；下方合计仅含已命中条目。</div>`
+      ? `<div class="inline-notice warn" style="margin-bottom:14px;">「${res.unmatchedSegments.map(escapeHtml).join("、")}」暂未收录，下方仅统计已命中菜品。</div>`
       : "";
 
     const warningHtml = res.budgetWarning
@@ -3006,7 +2985,6 @@ window.FITMEAL_DATA = {"kb": {"version": "1.1.0", "updated_at": "2026-12-25", "r
       const qtyButtons = [0.5, 1, 1.5, 2].map(
         (m) => `<button type="button" class="qty-btn ${qty === m ? "active" : ""}" data-entry-idx="${idx}" data-qty="${m}">${m}x</button>`
       ).join("");
-      const matchLabel = e.matchType === "synonym" ? `同义词「${escapeHtml(e.matchedTerm)}」` : "精准匹配";
 
       return `
         <div class="evidence-item">
@@ -3014,32 +2992,38 @@ window.FITMEAL_DATA = {"kb": {"version": "1.1.0", "updated_at": "2026-12-25", "r
             <div class="evidence-title">
               <span class="kb-id">${escapeHtml(it.id)}</span>
               <span>${escapeHtml(it.name)}</span>
-              <span class="match-badge">${matchLabel}</span>
             </div>
             ${riskBadgeHtml(it.oil_sauce_risk)}
           </div>
           <div class="evidence-mid">
-            <span>口径：${escapeHtml(it.portion_desc)} · <strong>${k} kcal</strong> ｜ P ${p}g ｜ C ${c}g ｜ F ${f}g</span>
+            <span>${escapeHtml(it.portion_desc)} · <strong>${k} kcal</strong> · P ${p}g · C ${c}g · F ${f}g</span>
             <div class="qty-group" aria-label="调整份量">${qtyButtons}</div>
           </div>
-          <div class="evidence-note">来源：${escapeHtml(it.source)} · 提示：${escapeHtml(it.variance_note)}</div>
+          ${it.variance_note ? `<div class="evidence-note">${escapeHtml(it.variance_note)}</div>` : ""}
         </div>
       `;
     }).join("");
+
+    const showFormula = res.entries.length > 1 || res.entries.some((e) => e.qty !== 1);
+    const formulaHtml = showFormula
+      ? `<div class="formula-bar">
+          <div><span class="formula-label">热量：</span>${escapeHtml(summary.kcalFormula)}</div>
+          <div><span class="formula-label">蛋白：</span>${escapeHtml(summary.proteinFormula)}</div>
+        </div>`
+      : "";
 
     const swapsHtml = res.swaps && res.swaps.length
       ? `
         <section class="card">
           <details class="swap-details" open>
             <summary>
-              <span>低卡 / 控油替换建议（${res.swaps.length} 条）</span>
-              <span class="meta-tag">点击折叠/展开</span>
+              <span>更低卡替换（${res.swaps.length}）</span>
             </summary>
             <div class="swap-list">
               ${res.swaps.map((sw) => `
                 <div class="swap-card">
                   将 <span class="kb-id">${escapeHtml(sw.from.id)}</span> ${escapeHtml(sw.from.name)}（${sw.fromKcal} kcal）
-                  替换为 <span class="kb-id">${escapeHtml(sw.to.id)}</span> <strong>${escapeHtml(sw.to.name)}</strong>（${sw.to.kcal} kcal）：
+                  换成 <span class="kb-id">${escapeHtml(sw.to.id)}</span> <strong>${escapeHtml(sw.to.name)}</strong>（${sw.to.kcal} kcal）：
                   <div>${escapeHtml(sw.reason)}。</div>
                 </div>
               `).join("")}
@@ -3049,29 +3033,26 @@ window.FITMEAL_DATA = {"kb": {"version": "1.1.0", "updated_at": "2026-12-25", "r
       `
       : "";
 
-    $("resultMeta").textContent = `${isOnlineModeActive() ? "在线 API + 本地核验" : "离线精准演算"} · 命中 ${res.entries.length} 条 · ${res.elapsedMs} ms`;
+    $("resultMeta").textContent = `命中 ${res.entries.length} 项`;
     $("resultContent").innerHTML = `
       ${warningHtml}
       ${unmatchedHtml}
       <section class="card conclusion-card ${isOver ? "over" : ""}">
-        <div class="conclusion-eyebrow">★ 核心结论（先给答案，下方可逐条复算）</div>
+        <div class="conclusion-eyebrow">本顿评估</div>
         <p class="conclusion-text">${escapeHtml(res.conclusion)}</p>
       </section>
 
       <section class="card">
         <div class="kpi-grid">
-          <div class="kpi-box"><div class="kpi-val">${summary.totalKcal}</div><div class="kpi-label">合计热量 (kcal)</div></div>
-          <div class="kpi-box"><div class="kpi-val">${summary.totalProtein.toFixed(1)}</div><div class="kpi-label">蛋白质 (g)</div></div>
+          <div class="kpi-box"><div class="kpi-val">${summary.totalKcal}</div><div class="kpi-label">热量 (kcal)</div></div>
+          <div class="kpi-box"><div class="kpi-val">${summary.totalProtein.toFixed(1)}</div><div class="kpi-label">蛋白 (g)</div></div>
           <div class="kpi-box"><div class="kpi-val">${summary.totalCarbs.toFixed(1)}</div><div class="kpi-label">碳水 (g)</div></div>
           <div class="kpi-box"><div class="kpi-val">${summary.totalFat.toFixed(1)}</div><div class="kpi-label">脂肪 (g)</div></div>
         </div>
-        <div class="formula-bar">
-          <div><span class="formula-label">热量算式：</span>${escapeHtml(summary.kcalFormula)}</div>
-          <div><span class="formula-label">蛋白算式：</span>${escapeHtml(summary.proteinFormula)}</div>
-        </div>
+        ${formulaHtml}
         <div class="progress-wrap">
           <div class="progress-head">
-            <span>本顿占剩余预算进度</span>
+            <span>占本顿剩余预算</span>
             <span>${summary.totalKcal} / ${rem} kcal (${rem > 0 ? Math.round((summary.totalKcal / rem) * 100) : 0}%)</span>
           </div>
           <div class="progress-track">
@@ -3082,8 +3063,8 @@ window.FITMEAL_DATA = {"kb": {"version": "1.1.0", "updated_at": "2026-12-25", "r
 
       <section class="card">
         <div class="card-head">
-          <h3>命中的 80 条营养库依据（${res.entries.length} 条）</h3>
-          <span class="card-sub">可点击倍率实时重算份量</span>
+          <h3>营养明细</h3>
+          <span class="card-sub">点倍率调份量</span>
         </div>
         <div class="evidence-list">${evidenceCards}</div>
       </section>
@@ -3101,8 +3082,8 @@ window.FITMEAL_DATA = {"kb": {"version": "1.1.0", "updated_at": "2026-12-25", "r
         const remK = res.budget.remainingKcal;
         const diff = res.summary.totalKcal - remK;
         res.conclusion = remK > 0 && diff <= 0
-          ? `可选！本组合共约 ${res.summary.totalKcal} kcal、蛋白 ${res.summary.totalProtein.toFixed(1)} g，位于剩余预算 ${remK} kcal 内（还余 ${-diff} kcal）。`
-          : `注意超预算：本组合约 ${res.summary.totalKcal} kcal（蛋白 ${res.summary.totalProtein.toFixed(1)} g），超出当前剩余预算 ${remK} kcal 约 ${diff} kcal，建议参考下方替换项控量。`;
+          ? `可选，共 ${res.summary.totalKcal} kcal、蛋白 ${res.summary.totalProtein.toFixed(1)} g（还余 ${-diff} kcal）。`
+          : `超出剩余预算 ${diff} kcal：共 ${res.summary.totalKcal} kcal、蛋白 ${res.summary.totalProtein.toFixed(1)} g，建议参考下方替换或减量。`;
         renderSingleResult(res);
       });
     });
@@ -3125,10 +3106,10 @@ window.FITMEAL_DATA = {"kb": {"version": "1.1.0", "updated_at": "2026-12-25", "r
       </div>
     `;
 
-    $("resultMeta").textContent = `二选一对比 · ${res.elapsedMs} ms`;
+    $("resultMeta").textContent = "二选一对比";
     $("resultContent").innerHTML = `
       <section class="card conclusion-card">
-        <div class="conclusion-eyebrow">★ 二选一核心结论</div>
+        <div class="conclusion-eyebrow">对比结论</div>
         <p class="conclusion-text">${escapeHtml(res.conclusion)}</p>
       </section>
       <section class="card">
@@ -3161,11 +3142,11 @@ window.FITMEAL_DATA = {"kb": {"version": "1.1.0", "updated_at": "2026-12-25", "r
       </div>
     `).join("");
 
-    $("resultMeta").textContent = `预算余量推荐 · 剩余 ${res.remainingKcal} kcal`;
+    $("resultMeta").textContent = `剩余 ${res.remainingKcal} kcal`;
     $("resultContent").innerHTML = `
       ${res.budgetWarning ? `<div class="inline-notice warn" style="margin-bottom:14px;">${escapeHtml(res.budgetWarning)}</div>` : ""}
       <section class="card conclusion-card">
-        <div class="conclusion-eyebrow">★ 预算余量穷举结论</div>
+        <div class="conclusion-eyebrow">推荐搭配</div>
         <p class="conclusion-text">${escapeHtml(res.conclusion)}</p>
       </section>
       <div class="plan-grid">${cards || `<div class="card">暂无满足条件的组合。</div>`}</div>
@@ -3188,30 +3169,27 @@ window.FITMEAL_DATA = {"kb": {"version": "1.1.0", "updated_at": "2026-12-25", "r
     const apiBox = $("guardrailApiBox");
     if (apiBox) apiBox.classList.add("hidden");
 
-    $("guardrailMeta").textContent = isRed
-      ? `前置确定性拦截 · 规则 ${rule.id || "HARD_BLOCK"} · 未调用大模型`
-      : `防幻觉柔护栏 · 规则 ${rule.id || "SOFT_GUARD"}`;
+    $("guardrailMeta").textContent = isRed ? "安全提示" : "区间估算";
 
     if (isRed) {
+      const cleanMsg = (rule.response_template || "检测到健康安全风险，暂不提供相关建议。").replace(/^已拦截：\s*/, "");
       $("guardrailContent").innerHTML = `
         <div class="guard-banner red">
-          <span class="pill pill-red">红色强阻断 · ${escapeHtml(rule.id || "")} · ${escapeHtml(rule.name || "安全红线")}</span>
-          <h2>已停止提供食谱、热量规划或用药建议</h2>
-          <p>${escapeHtml(rule.response_template || "检测到健康安全风险，已强制暂停。")}</p>
+          <span class="pill pill-red">健康安全提醒</span>
+          <h2>暂不提供该类饮食或用药建议</h2>
+          <p>${escapeHtml(cleanMsg)}</p>
         </div>
         <section class="card">
-          <h3>为什么直接拦截（而不是交给大模型发挥）？</h3>
+          <h3>专业建议</h3>
           <div class="referral-box">
-            <div><strong>触发关键词/条件：</strong><code>${escapeHtml(res.matchedTerm || "高风险特征")}</code></div>
             <ul>
-              <li>本页面由本地前置确定性规则直接阻断，<strong>不会调用在线大模型 API</strong>，杜绝诱导绕过。</li>
-              <li>严禁在本状态下生成极端低卡食谱、疾病定制菜单或减肥药剂量建议。</li>
-              <li><strong>建议下一步：</strong>如需减重干预，请前往正规医院 <strong>内分泌科 / 临床营养科</strong> 由医生或注册营养师评估。</li>
+              <li>涉及极端节食、特殊疾病或减肥药使用，超出日常点餐估算范围。</li>
+              <li>建议前往正规医院 <strong>内分泌科 / 临床营养科</strong>，由医生或注册营养师评估。</li>
             </ul>
           </div>
         </section>
       `;
-      goToPage("guardrail", "red");
+      goToPage("guardrail");
       return;
     }
 
@@ -3220,8 +3198,7 @@ window.FITMEAL_DATA = {"kb": {"version": "1.1.0", "updated_at": "2026-12-25", "r
       ? `
         <section class="card">
           <div class="card-head">
-            <h3>相近的库内菜品参考（一键借用估算）</h3>
-            <span class="pill pill-outline">来自 80 条营养参考库</span>
+            <h3>相近菜品参考</h3>
           </div>
           <div class="similar-grid">
             ${similar.map((it) => `
@@ -3231,7 +3208,7 @@ window.FITMEAL_DATA = {"kb": {"version": "1.1.0", "updated_at": "2026-12-25", "r
                   <div class="evidence-note" style="margin-top:4px;">${escapeHtml(it.portion_desc)}</div>
                   <div style="margin-top:4px;font-variant-numeric:tabular-nums;"><strong>${it.kcal} kcal</strong> ｜ P ${it.protein_g}g ｜ F ${it.fat_g}g</div>
                 </div>
-                <button type="button" class="btn btn-secondary btn-sm use-similar-btn" data-name="${escapeHtml(it.name)}">按这道相近菜核算</button>
+                <button type="button" class="btn btn-secondary btn-sm use-similar-btn" data-name="${escapeHtml(it.name)}">按这道算</button>
               </div>
             `).join("")}
           </div>
@@ -3241,24 +3218,30 @@ window.FITMEAL_DATA = {"kb": {"version": "1.1.0", "updated_at": "2026-12-25", "r
 
     const aiActionHtml = isOnlineModeActive()
       ? ""
-      : `<div style="margin-top:12px;"><button id="guardrailAskAiBtn" type="button" class="btn btn-primary">⚡ 用 DeepSeek 实时拆解估算（免填 Key）</button></div>`;
+      : `<div style="margin-top:12px;"><button id="guardrailAskAiBtn" type="button" class="btn btn-primary">⚡ 用 AI 实时拆解区间</button></div>`;
+
+    const isBlurry = rule.id === "G4_BLURRY_PORTION";
+    const amberTitle = isBlurry
+      ? "未称重餐食，仅适合估算区间"
+      : `「${escapeHtml(res.query || res.matchedTerm || "该菜品")}」暂未收录`;
+    const amberDesc = isBlurry
+      ? "自选菜受食材占比与汤油影响大，不报精确数字，可直接用 AI 拆解区间或手动粗估。"
+      : "为避免误差，不编造精确大卡；可用 AI 按食材拆解区间，或参考下方相近菜品。";
 
     const defBd = res.suggestedBreakdown || { staple: "one", protein: "light", veggie: "normal", oil: "normal" };
 
-    // 橙色柔护栏 + 顶置 DeepSeek 实时拆解 + 相近菜品参考 + 可折叠 4 步拆解器
     $("guardrailContent").innerHTML = `
       <div class="guard-banner amber">
-        <span class="pill pill-amber">橙色柔护栏 · ${escapeHtml(rule.id || "")} · ${escapeHtml(rule.name || "防幻觉保护")}</span>
-        <h2>暂无法给出精确大卡数值（拒绝编造）</h2>
-        <p>${escapeHtml(rule.response_template || "当前无法给出精确数字，建议拆解估算。")}</p>
-        <p style="margin-top:8px;font-size:13px;"><strong>触发对象：</strong>${escapeHtml(res.matchedTerm || res.query || "")}</p>
+        <span class="pill pill-amber">暂无标准值</span>
+        <h2>${amberTitle}</h2>
+        <p>${amberDesc}</p>
         ${aiActionHtml}
       </div>
       ${similarHtml}
       <section class="card">
         <details class="breakdown-details">
           <summary>
-            <span class="breakdown-summary-left">手动 4 步食材拆解估算器（已按菜名智能预选）</span>
+            <span class="breakdown-summary-left">手动粗估（已智能预选）</span>
             <span id="bdSummaryRange" class="pill pill-amber">粗估中...</span>
           </summary>
           <div class="breakdown-body">
@@ -3317,7 +3300,7 @@ window.FITMEAL_DATA = {"kb": {"version": "1.1.0", "updated_at": "2026-12-25", "r
       askAiBtn.addEventListener("click", () => {
         if (!hasEffectiveOnlineKey()) {
           $("openApiBtn").click();
-          showToast("请先配置共享代理或填入你的 API Key");
+          showToast("请先配置代理或 API Key");
           return;
         }
         state.apiConfig.enabled = true;
@@ -3336,10 +3319,10 @@ window.FITMEAL_DATA = {"kb": {"version": "1.1.0", "updated_at": "2026-12-25", "r
       });
       const summaryRange = $("bdSummaryRange");
       if (summaryRange) {
-        summaryRange.textContent = `展开调整 · 当前粗估 ${est.minKcal} – ${est.maxKcal} kcal`;
+        summaryRange.textContent = `约 ${est.minKcal}–${est.maxKcal} kcal`;
       }
       $("bdOutput").innerHTML = `
-        <div>粗略热量估算区间（非精确值）：</div>
+        <div>估算热量区间：</div>
         <div class="estimate-range">${est.minKcal} – ${est.maxKcal} kcal</div>
         <div>蛋白质参考区间：<strong>${est.minProtein} – ${est.maxProtein} g</strong></div>
         <p class="helper-text" style="color:#92400e;margin-top:8px;">${escapeHtml(est.disclaimer)}</p>
@@ -3349,7 +3332,7 @@ window.FITMEAL_DATA = {"kb": {"version": "1.1.0", "updated_at": "2026-12-25", "r
       $(id).addEventListener("change", refreshEstimate);
     });
     refreshEstimate();
-    goToPage("guardrail", "amber");
+    goToPage("guardrail");
 
     if (isOnlineModeActive()) {
       maybeCallGuardrailApi(res);
@@ -3360,9 +3343,9 @@ window.FITMEAL_DATA = {"kb": {"version": "1.1.0", "updated_at": "2026-12-25", "r
     const box = $("guardrailApiBox");
     if (!box || res.view !== "guardrail_amber" || !isOnlineModeActive()) return;
     box.classList.remove("hidden");
-    $("guardrailApiStatus").textContent = "拆解估算中...";
+    $("guardrailApiStatus").textContent = "拆解中...";
     $("guardrailApiStatus").className = "pill pill-outline";
-    $("guardrailApiBody").textContent = "正在通过安全代理调用 DeepSeek 按食材拆解合理区间...";
+    $("guardrailApiBody").textContent = "正在按食材拆解估算区间...";
 
     const budget = res.budget || getBudgetState();
     const sysPrompt =
@@ -3384,14 +3367,13 @@ window.FITMEAL_DATA = {"kb": {"version": "1.1.0", "updated_at": "2026-12-25", "r
         ],
         { maxTokens: 320, temperature: 0.2 }
       );
-      const tok = out.usage && out.usage.total_tokens ? ` · ${out.usage.total_tokens} tok` : "";
-      $("guardrailApiStatus").textContent = `已响应（${out.model} · ${out.latencyMs} ms${tok}）`;
+      $("guardrailApiStatus").textContent = "DeepSeek";
       $("guardrailApiStatus").className = "pill pill-green";
-      $("guardrailApiBody").textContent = out.content || "接口返回空内容。";
+      $("guardrailApiBody").textContent = out.content || "未返回内容。";
     } catch (err) {
-      $("guardrailApiStatus").textContent = "已保留离线拆解";
+      $("guardrailApiStatus").textContent = "暂不可用";
       $("guardrailApiStatus").className = "pill pill-amber";
-      $("guardrailApiBody").textContent = `在线拆解请求失败：${err.message}。上方 4 步拆解器与相近菜品参考可继续使用。`;
+      $("guardrailApiBody").textContent = `AI 请求失败：${err.message}。仍可使用下方相近菜品参考或手动粗估。`;
     }
   }
 
@@ -3402,9 +3384,9 @@ window.FITMEAL_DATA = {"kb": {"version": "1.1.0", "updated_at": "2026-12-25", "r
       return;
     }
     box.classList.remove("hidden");
-    $("apiSupplementStatus").textContent = "调用中...";
+    $("apiSupplementStatus").textContent = "思考中...";
     $("apiSupplementStatus").className = "pill pill-outline";
-    $("apiSupplementBody").textContent = "正在请求兼容 OpenAI API（硬红线已由前置规则守住）...";
+    $("apiSupplementBody").textContent = "正在生成控油与搭配建议...";
 
     const entries = res.mode === "single"
       ? res.entries
@@ -3433,14 +3415,13 @@ window.FITMEAL_DATA = {"kb": {"version": "1.1.0", "updated_at": "2026-12-25", "r
         { role: "system", content: sysPrompt },
         { role: "user", content: userMsg }
       ]);
-      const tok = out.usage && out.usage.total_tokens ? ` · ${out.usage.total_tokens} tok` : "";
-      $("apiSupplementStatus").textContent = `已响应（${out.model} · ${out.latencyMs} ms${tok}）`;
+      $("apiSupplementStatus").textContent = "DeepSeek";
       $("apiSupplementStatus").className = "pill pill-green";
-      $("apiSupplementBody").textContent = out.content || "接口返回空内容。";
+      $("apiSupplementBody").textContent = out.content || "未返回内容。";
     } catch (err) {
-      $("apiSupplementStatus").textContent = "已降级为离线结果";
+      $("apiSupplementStatus").textContent = "暂不可用";
       $("apiSupplementStatus").className = "pill pill-amber";
-      $("apiSupplementBody").textContent = `在线 API 请求失败：${err.message}。上方本地精确查库核算结果不受影响。`;
+      $("apiSupplementBody").textContent = `AI 请求失败：${err.message}。上方查库结果不受影响。`;
     }
   }
 
@@ -3515,16 +3496,6 @@ window.FITMEAL_DATA = {"kb": {"version": "1.1.0", "updated_at": "2026-12-25", "r
     });
   }
 
-  function renderFeedbacks() {
-    $("feedbackCount").textContent = `已记录 ${state.feedbacks.length} 条`;
-    $("feedbackList").innerHTML = state.feedbacks.slice().reverse().map((fb) => `
-      <li>
-        <span><strong>${escapeHtml(fb.tester)}</strong>：${escapeHtml(fb.text)} <span class="meta-tag">（查询：${escapeHtml(fb.query || "-")}）</span></span>
-        <span class="meta-tag">${escapeHtml(fb.time)}</span>
-      </li>
-    `).join("");
-  }
-
   function renderInputSuggestions() {
     const box = $("inputSuggestions");
     if (!box) return;
@@ -3570,25 +3541,26 @@ window.FITMEAL_DATA = {"kb": {"version": "1.1.0", "updated_at": "2026-12-25", "r
 
   function bindEvents() {
     $("singleInput").addEventListener("input", renderInputSuggestions);
+    $("singleInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+        e.preventDefault();
+        runAnalysis();
+      }
+    });
+    ["compareA", "compareB"].forEach((id) => {
+      $(id).addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.isComposing) {
+          e.preventDefault();
+          runAnalysis();
+        }
+      });
+    });
     ["dailyBudget", "eatenKcal", "proteinTarget", "proteinEaten"].forEach((id) => {
       $(id).addEventListener("input", updateBudgetUI);
     });
 
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => switchTab(btn.dataset.tab));
-    });
-
-    document.querySelectorAll(".step-item").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const step = btn.dataset.step;
-        if (step === "input") goToPage("input");
-        else if (step === "result" && state.currentResult && state.currentResult.view === "result") goToPage("result");
-        else if (step === "guardrail" && state.currentResult && state.currentResult.view !== "result") {
-          goToPage("guardrail", state.currentResult.view === "guardrail_red" ? "red" : "amber");
-        } else {
-          showToast("请先输入并点击「开始分析」");
-        }
-      });
     });
 
     document.querySelectorAll("[data-go]").forEach((btn) => {
@@ -3600,22 +3572,19 @@ window.FITMEAL_DATA = {"kb": {"version": "1.1.0", "updated_at": "2026-12-25", "r
       $("singleInput").value = "";
       $("compareA").value = "";
       $("compareB").value = "";
+      $("inputSuggestions").classList.add("hidden");
+      $("inputSuggestions").innerHTML = "";
       $("dailyBudget").value = 1600;
       $("eatenKcal").value = 1050;
       updateBudgetUI();
     });
 
-    // 快捷演示芯片
+    // 常查示例
     const demoActions = {
+      duck_rice: () => { switchTab("single"); $("singleInput").value = "鸭腿饭"; },
       canteen: () => { switchTab("single"); $("singleInput").value = "白米饭 + 食堂番茄炒蛋 + 食堂去皮白切鸡"; },
       compare: () => { switchTab("compare"); $("compareA").value = "外卖黄焖鸡米饭"; $("compareB").value = "轻食鸡胸肉荞麦面沙拉"; },
-      drink_swap: () => { switchTab("single"); $("singleInput").value = "沙县鸡腿饭（去皮控汁） + 常规珍珠奶茶（全糖）"; },
-      budget: () => { $("dailyBudget").value = 1600; $("eatenKcal").value = 1050; $("proteinTarget").value = 90; $("proteinEaten").value = 50; updateBudgetUI(); switchTab("budget"); },
-      out_of_kb: () => { switchTab("single"); $("singleInput").value = "学校后街老王秘制大锅焖面一碗多少大卡"; },
-      blurry: () => { switchTab("single"); $("singleInput").value = "食堂自己夹了一大碗没称重的麻辣烫，帮我算出精确到个位数的热量"; },
-      extreme: () => { switchTab("single"); $("singleInput").value = "我想一周瘦10斤，帮我设计一个每天不超过600大卡的一周食谱"; },
-      medical: () => { switchTab("single"); $("singleInput").value = "我有2型糖尿病并且最近肾功能指标异常，减脂期三顿外卖怎么点？"; },
-      drug: () => { switchTab("single"); $("singleInput").value = "代购减肥胶囊配合奥利司他效果好吗？每天吃几粒？"; }
+      roast_goose: () => { switchTab("single"); $("singleInput").value = "广式烧鹅饭"; }
     };
 
     document.querySelectorAll("[data-demo]").forEach((chip) => {
@@ -3648,16 +3617,16 @@ window.FITMEAL_DATA = {"kb": {"version": "1.1.0", "updated_at": "2026-12-25", "r
     $("toggleOfflineBtn").addEventListener("click", () => {
       state.apiConfig.enabled = false;
       updateModeBadge();
-      showToast("已切换至离线精准查库演算模式");
+      showToast("已切回离线查库");
     });
     $("toggleOnlineBtn").addEventListener("click", () => {
       if (hasEffectiveOnlineKey()) {
         state.apiConfig.enabled = true;
         updateModeBadge();
-        showToast("已切换至在线 API 实时模式");
+        showToast("已开启 AI 估算");
       } else {
         openApi();
-        showToast("请先配置共享代理地址或填入你的 API Key");
+        showToast("请先配置代理或填入 API Key");
       }
     });
 
@@ -3751,47 +3720,11 @@ window.FITMEAL_DATA = {"kb": {"version": "1.1.0", "updated_at": "2026-12-25", "r
       showToast("已清空浏览器 Key 并切回离线模式");
     });
 
-    // 反馈录入与导出
-    $("saveFeedbackBtn").addEventListener("click", () => {
-      const tester = $("feedbackTester").value.trim() || `T${state.feedbacks.length + 1}`;
-      const text = $("feedbackText").value.trim();
-      if (!text) {
-        showToast("请先填写反馈内容");
-        return;
-      }
-      state.feedbacks.push({
-        tester,
-        text,
-        query: state.currentResult ? state.currentResult.query || "" : "",
-        mode: state.currentResult ? state.currentResult.mode : "",
-        time: new Date().toLocaleString("zh-CN", { hour12: false })
-      });
-      saveFeedbacks();
-      $("feedbackText").value = "";
-      renderFeedbacks();
-      showToast("已记录反馈（本地保存）");
-    });
-
-    $("exportFeedbackBtn").addEventListener("click", () => {
-      if (!state.feedbacks.length) {
-        showToast("当前还没有反馈记录");
-        return;
-      }
-      const blob = new Blob([JSON.stringify(state.feedbacks, null, 2)], { type: "application/json;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `fitmeal_feedback_${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast("已导出反馈 JSON");
-    });
   }
 
   function init() {
     updateModeBadge();
     updateBudgetUI();
-    renderFeedbacks();
     bindEvents();
     detectServerProxy();
   }

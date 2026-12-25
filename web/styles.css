@@ -395,6 +395,57 @@ html, body {
 }
 
 /* 预算卡 */
+.budget-card {
+  padding: 13px 18px;
+}
+
+details.budget-details summary.budget-summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+details.budget-details summary.budget-summary::-webkit-details-marker {
+  display: none;
+}
+
+.budget-summary-left {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 14.5px;
+}
+
+.budget-edit-hint {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.budget-edit-hint::after {
+  content: "▾";
+  display: inline-block;
+  transition: transform 0.15s ease;
+}
+
+details.budget-details[open] .budget-edit-hint::after {
+  transform: rotate(180deg);
+}
+
+.budget-body {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border);
+}
+
 .budget-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

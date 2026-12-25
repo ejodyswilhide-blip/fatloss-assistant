@@ -1,4 +1,4 @@
-"""校验 60 条营养知识库、同步生成 Excel 友好 CSV，并验证安全护栏正反样例。
+"""校验 80 条营养知识库、同步生成 Excel 友好 CSV，并验证安全护栏正反样例。
 
 仅使用 Python 标准库。运行：
     python d:\\Antigravity-workspace\\fatloss-assistant\\data\\validate_kb.py
@@ -230,7 +230,7 @@ def validate_guardrails(cfg: dict) -> tuple[list[str], int, int]:
 
 
 def main() -> int:
-    print("=== 1. 校验 60 条营养参考库 (food_kb.json) ===")
+    print("=== 1. 校验 80 条营养参考库 (food_kb.json) ===")
     kb = json.loads(KB_JSON_PATH.read_text(encoding="utf-8"))
     kb_errors, items = validate_kb(kb)
     counts = Counter(item["category"] for item in items)
