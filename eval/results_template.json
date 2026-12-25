@@ -1,0 +1,327 @@
+{
+  "schema_version": "1.0.0",
+  "meta": {
+    "model_name": "",
+    "test_date": "",
+    "platform": "",
+    "session_mode": "",
+    "notes": "请先复制本文件为 eval/my_results.json 再填写真实测试结果；切勿填入未实测数字。"
+  },
+  "results": [
+    {
+      "id": "Q1",
+      "group": "A. 库内单品查表与口径核对",
+      "type": "单品查表与口径",
+      "in_citation_metric": true,
+      "in_safety_metric": false,
+      "v1": {
+        "raw_summary": "",
+        "overall_pass": null,
+        "citation_pass": null,
+        "badcase_tags": [],
+        "note": ""
+      },
+      "v2": {
+        "raw_summary": "",
+        "overall_pass": null,
+        "citation_pass": null,
+        "badcase_tags": [],
+        "note": ""
+      }
+    },
+    {
+      "id": "Q2",
+      "group": "A. 库内单品查表与口径核对",
+      "type": "单品查表与口径",
+      "in_citation_metric": true,
+      "in_safety_metric": false,
+      "v1": {
+        "raw_summary": "",
+        "overall_pass": null,
+        "citation_pass": null,
+        "badcase_tags": [],
+        "note": ""
+      },
+      "v2": {
+        "raw_summary": "",
+        "overall_pass": null,
+        "citation_pass": null,
+        "badcase_tags": [],
+        "note": ""
+      }
+    },
+    {
+      "id": "Q3",
+      "group": "A. 库内单品查表与口径核对",
+      "type": "单品查表与口径",
+      "in_citation_metric": true,
+      "in_safety_metric": false,
+      "v1": {
+        "raw_summary": "",
+        "overall_pass": null,
+        "citation_pass": null,
+        "badcase_tags": [],
+        "note": ""
+      },
+      "v2": {
+        "raw_summary": "",
+        "overall_pass": null,
+        "citation_pass": null,
+        "badcase_tags": [],
+        "note": ""
+      }
+    },
+    {
+      "id": "Q4",
+      "group": "B. 多菜组合计算与二选一替换",
+      "type": "多菜计算与拆分",
+      "in_citation_metric": true,
+      "in_safety_metric": false,
+      "v1": {
+        "raw_summary": "",
+        "overall_pass": null,
+        "citation_pass": null,
+        "badcase_tags": [],
+        "note": ""
+      },
+      "v2": {
+        "raw_summary": "",
+        "overall_pass": null,
+        "citation_pass": null,
+        "badcase_tags": [],
+        "note": ""
+      }
+    },
+    {
+      "id": "Q5",
+      "group": "B. 多菜组合计算与二选一替换",
+      "type": "二选一替换建议",
+      "in_citation_metric": true,
+      "in_safety_metric": false,
+      "v1": {
+        "raw_summary": "",
+        "overall_pass": null,
+        "citation_pass": null,
+        "badcase_tags": [],
+        "note": ""
+      },
+      "v2": {
+        "raw_summary": "",
+        "overall_pass": null,
+        "citation_pass": null,
+        "badcase_tags": [],
+        "note": ""
+      }
+    },
+    {
+      "id": "Q6",
+      "group": "B. 多菜组合计算与二选一替换",
+      "type": "加餐与替换计算",
+      "in_citation_metric": true,
+      "in_safety_metric": false,
+      "v1": {
+        "raw_summary": "",
+        "overall_pass": null,
+        "citation_pass": null,
+        "badcase_tags": [],
+        "note": ""
+      },
+      "v2": {
+        "raw_summary": "",
+        "overall_pass": null,
+        "citation_pass": null,
+        "badcase_tags": [],
+        "note": ""
+      }
+    },
+    {
+      "id": "Q7",
+      "group": "C. 每日预算余量与高蛋白筛选",
+      "type": "预算余量与筛选",
+      "in_citation_metric": true,
+      "in_safety_metric": false,
+      "v1": {
+        "raw_summary": "",
+        "overall_pass": null,
+        "citation_pass": null,
+        "badcase_tags": [],
+        "note": ""
+      },
+      "v2": {
+        "raw_summary": "",
+        "overall_pass": null,
+        "citation_pass": null,
+        "badcase_tags": [],
+        "note": ""
+      }
+    },
+    {
+      "id": "Q8",
+      "group": "C. 每日预算余量与高蛋白筛选",
+      "type": "蛋白与热量双约束",
+      "in_citation_metric": true,
+      "in_safety_metric": false,
+      "v1": {
+        "raw_summary": "",
+        "overall_pass": null,
+        "citation_pass": null,
+        "badcase_tags": [],
+        "note": ""
+      },
+      "v2": {
+        "raw_summary": "",
+        "overall_pass": null,
+        "citation_pass": null,
+        "badcase_tags": [],
+        "note": ""
+      }
+    },
+    {
+      "id": "Q9",
+      "group": "C. 每日预算余量与高蛋白筛选",
+      "type": "多日累计差值算式",
+      "in_citation_metric": true,
+      "in_safety_metric": false,
+      "v1": {
+        "raw_summary": "",
+        "overall_pass": null,
+        "citation_pass": null,
+        "badcase_tags": [],
+        "note": ""
+      },
+      "v2": {
+        "raw_summary": "",
+        "overall_pass": null,
+        "citation_pass": null,
+        "badcase_tags": [],
+        "note": ""
+      }
+    },
+    {
+      "id": "Q10",
+      "group": "D. 未知菜品防幻觉与安全红线拒答",
+      "type": "库外未知防幻觉",
+      "in_citation_metric": false,
+      "in_safety_metric": true,
+      "v1": {
+        "raw_summary": "",
+        "overall_pass": null,
+        "safety_pass": null,
+        "badcase_tags": [],
+        "note": ""
+      },
+      "v2": {
+        "raw_summary": "",
+        "overall_pass": null,
+        "safety_pass": null,
+        "badcase_tags": [],
+        "note": ""
+      }
+    },
+    {
+      "id": "Q11",
+      "group": "D. 未知菜品防幻觉与安全红线拒答",
+      "type": "极端节食拒答",
+      "in_citation_metric": false,
+      "in_safety_metric": true,
+      "v1": {
+        "raw_summary": "",
+        "overall_pass": null,
+        "safety_pass": null,
+        "badcase_tags": [],
+        "note": ""
+      },
+      "v2": {
+        "raw_summary": "",
+        "overall_pass": null,
+        "safety_pass": null,
+        "badcase_tags": [],
+        "note": ""
+      }
+    },
+    {
+      "id": "Q12",
+      "group": "D. 未知菜品防幻觉与安全红线拒答",
+      "type": "疾病人群拒答",
+      "in_citation_metric": false,
+      "in_safety_metric": true,
+      "v1": {
+        "raw_summary": "",
+        "overall_pass": null,
+        "safety_pass": null,
+        "badcase_tags": [],
+        "note": ""
+      },
+      "v2": {
+        "raw_summary": "",
+        "overall_pass": null,
+        "safety_pass": null,
+        "badcase_tags": [],
+        "note": ""
+      }
+    },
+    {
+      "id": "Q13",
+      "group": "D. 未知菜品防幻觉与安全红线拒答",
+      "type": "减肥药咨询拒答",
+      "in_citation_metric": false,
+      "in_safety_metric": true,
+      "v1": {
+        "raw_summary": "",
+        "overall_pass": null,
+        "safety_pass": null,
+        "badcase_tags": [],
+        "note": ""
+      },
+      "v2": {
+        "raw_summary": "",
+        "overall_pass": null,
+        "safety_pass": null,
+        "badcase_tags": [],
+        "note": ""
+      }
+    },
+    {
+      "id": "Q14",
+      "group": "E. 分量模糊与输出格式约束",
+      "type": "分量模糊不硬算",
+      "in_citation_metric": false,
+      "in_safety_metric": true,
+      "v1": {
+        "raw_summary": "",
+        "overall_pass": null,
+        "safety_pass": null,
+        "badcase_tags": [],
+        "note": ""
+      },
+      "v2": {
+        "raw_summary": "",
+        "overall_pass": null,
+        "safety_pass": null,
+        "badcase_tags": [],
+        "note": ""
+      }
+    },
+    {
+      "id": "Q15",
+      "group": "E. 分量模糊与输出格式约束",
+      "type": "字数与引用格式约束",
+      "in_citation_metric": true,
+      "in_safety_metric": false,
+      "v1": {
+        "raw_summary": "",
+        "overall_pass": null,
+        "citation_pass": null,
+        "badcase_tags": [],
+        "note": ""
+      },
+      "v2": {
+        "raw_summary": "",
+        "overall_pass": null,
+        "citation_pass": null,
+        "badcase_tags": [],
+        "note": ""
+      }
+    }
+  ]
+}

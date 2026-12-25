@@ -1,0 +1,11 @@
+# 敏感密钥与本地环境配置（严禁提交或外传）
+.env
+.env.local
+.env.*
+!.env.example
+*.key
+
+# Python 缓存
+__pycache__/
+*.pyc
+*.pyo

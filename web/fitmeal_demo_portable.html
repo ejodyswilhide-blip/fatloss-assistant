@@ -1,0 +1,3345 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>轻膳守卫 · FitMeal Guard — 减脂点餐与热量防幻觉助手</title>
+  <style>
+/* 轻膳守卫 · FitMeal Guard 样式表（零外部依赖，桌面与移动端自适应） */
+:root {
+  --bg: #f5f7f3;
+  --surface: #ffffff;
+  --surface-soft: #f0f4ee;
+  --text: #1c2823;
+  --text-muted: #5a6a62;
+  --border: #dce3dc;
+  --primary: #1b6b50;
+  --primary-hover: #14533e;
+  --primary-soft: #e6f2ec;
+  --amber: #b45309;
+  --amber-bg: #fff8eb;
+  --amber-border: #f3c87c;
+  --red: #b91c1c;
+  --red-bg: #fef2f2;
+  --red-border: #f5b3b3;
+  --green-ok: #15803d;
+  --green-bg: #ecfdf3;
+  --shadow: 0 6px 20px rgba(24, 48, 38, 0.06);
+  --radius: 14px;
+  --radius-sm: 9px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+.app-shell {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 20px 16px 40px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* 顶部栏 */
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-mark {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #1b6b50, #2b8e6b);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  font-weight: 700;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(27, 107, 80, 0.28);
+}
+
+.brand-text h1 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.brand-text h1 span {
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-left: 6px;
+}
+
+.brand-sub {
+  margin: 1px 0 0;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.topbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.mode-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.mode-badge .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #64748b;
+}
+
+.mode-badge.mode-offline {
+  background: #f0f5f2;
+  border-color: #c7dcd1;
+  color: var(--primary);
+}
+
+.mode-badge.mode-offline .dot {
+  background: var(--primary);
+}
+
+.mode-badge.mode-online {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1d4ed8;
+}
+
+.mode-badge.mode-online .dot {
+  background: #2563eb;
+}
+
+/* 步骤指示器 */
+.stepper {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.step-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: none;
+  padding: 4px 8px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.step-item .step-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--surface-soft);
+  color: var(--text-muted);
+}
+
+.step-item.active {
+  color: var(--primary);
+  font-weight: 600;
+  background: var(--primary-soft);
+}
+
+.step-item.active .step-num {
+  background: var(--primary);
+  color: #fff;
+}
+
+.step-item.active-amber {
+  color: var(--amber);
+  background: var(--amber-bg);
+  font-weight: 600;
+}
+
+.step-item.active-amber .step-num {
+  background: var(--amber);
+  color: #fff;
+}
+
+.step-item.active-red {
+  color: var(--red);
+  background: var(--red-bg);
+  font-weight: 600;
+}
+
+.step-item.active-red .step-num {
+  background: var(--red);
+  color: #fff;
+}
+
+.step-arrow, .step-divider {
+  color: #9aa8a0;
+  font-size: 13px;
+}
+
+/* 通用页面与卡片 */
+.page {
+  display: none;
+}
+
+.page.active {
+  display: block;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+
+.card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.card-head h2, .card-head h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.card-sub {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+/* 按钮 */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.05s ease;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: var(--primary-hover);
+}
+
+.btn-secondary {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+.btn-secondary:hover {
+  background: var(--surface-soft);
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--text-muted);
+  font-size: 12.5px;
+  padding: 6px 11px;
+}
+
+.btn-ghost:hover {
+  background: var(--surface-soft);
+  color: var(--text);
+}
+
+.btn-lg {
+  padding: 11px 28px;
+  font-size: 15px;
+}
+
+.btn-sm {
+  padding: 5px 10px;
+  font-size: 12px;
+}
+
+/* 标签 */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.pill-green {
+  background: var(--green-bg);
+  color: var(--green-ok);
+  border: 1px solid #b9ebc8;
+}
+
+.pill-amber {
+  background: var(--amber-bg);
+  color: var(--amber);
+  border: 1px solid var(--amber-border);
+}
+
+.pill-red {
+  background: var(--red-bg);
+  color: var(--red);
+  border: 1px solid var(--red-border);
+}
+
+.pill-outline {
+  background: var(--surface-soft);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+
+/* 预算卡 */
+.budget-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.field input,
+.field-block input,
+.field-block textarea,
+.field-block select,
+.fb-tester,
+.fb-text,
+#kbSearchInput {
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: #fbfcfb;
+  color: var(--text);
+  font-size: 14px;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.field input:focus,
+.field-block input:focus,
+.field-block textarea:focus,
+.field-block select:focus,
+.fb-tester:focus,
+.fb-text:focus,
+#kbSearchInput:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(27, 107, 80, 0.12);
+  background: #fff;
+}
+
+.inline-notice {
+  margin-top: 12px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+}
+
+.inline-notice.warn {
+  background: var(--amber-bg);
+  color: var(--amber);
+  border: 1px solid var(--amber-border);
+}
+
+.inline-notice.danger {
+  background: var(--red-bg);
+  color: var(--red);
+  border: 1px solid var(--red-border);
+}
+
+/* 模式 Tab */
+.mode-tabs {
+  display: inline-flex;
+  background: var(--surface-soft);
+  padding: 4px;
+  border-radius: 10px;
+  gap: 4px;
+  margin-bottom: 16px;
+}
+
+.tab-btn {
+  padding: 7px 16px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.tab-btn.active {
+  background: var(--surface);
+  color: var(--primary);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.tab-panel {
+  display: none;
+}
+
+.tab-panel.active {
+  display: block;
+}
+
+.field-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.field-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.helper-text {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.compare-inputs {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 12px;
+  align-items: end;
+}
+
+.vs-badge {
+  align-self: center;
+  margin-top: 10px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.budget-recommend-box {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  font-size: 13.5px;
+}
+
+.budget-recommend-box p {
+  margin: 0 0 8px;
+}
+
+.budget-recommend-box ul {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--text-muted);
+}
+
+.budget-recommend-box li {
+  margin-bottom: 3px;
+}
+
+/* 示例芯片 */
+.chips-section {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--border);
+}
+
+.chips-title {
+  display: block;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.chips-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: inherit;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  transition: transform 0.08s ease, background 0.15s ease;
+}
+
+.chip:hover {
+  transform: translateY(-1px);
+}
+
+.chip-ok {
+  border-color: #c2dfd1;
+  background: #f2f8f5;
+  color: var(--primary);
+}
+
+.chip-amber {
+  border-color: var(--amber-border);
+  background: var(--amber-bg);
+  color: var(--amber);
+}
+
+.chip-red {
+  border-color: var(--red-border);
+  background: var(--red-bg);
+  color: var(--red);
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+/* 结果页 */
+.page-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.meta-tag {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.conclusion-card {
+  background: linear-gradient(135deg, #e8f5ee, #f6fbf8);
+  border: 1px solid #b8ddc8;
+  border-left: 5px solid var(--primary);
+}
+
+.conclusion-card.over {
+  background: linear-gradient(135deg, #fff8eb, #fffdf8);
+  border-color: var(--amber-border);
+  border-left-color: var(--amber);
+}
+
+.conclusion-eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: 4px;
+}
+
+.conclusion-card.over .conclusion-eyebrow {
+  color: var(--amber);
+}
+
+.conclusion-text {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.kpi-box {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  text-align: center;
+}
+
+.kpi-val {
+  font-size: 22px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--primary);
+}
+
+.kpi-label {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.formula-bar {
+  background: #f8faf8;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  margin-bottom: 12px;
+}
+
+.formula-bar div + div {
+  margin-top: 4px;
+}
+
+.formula-label {
+  color: var(--text-muted);
+  font-weight: 600;
+  margin-right: 6px;
+}
+
+.progress-wrap {
+  margin-top: 8px;
+}
+
+.progress-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  margin-bottom: 5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-track {
+  height: 10px;
+  border-radius: 999px;
+  background: #e5ebe6;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--primary);
+  transition: width 0.25s ease;
+}
+
+.progress-fill.over {
+  background: #d97706;
+}
+
+/* 依据卡片 */
+.evidence-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.evidence-item {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  background: #fcfdfc;
+}
+
+.evidence-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.evidence-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 14.5px;
+  font-weight: 700;
+}
+
+.kb-id {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 700;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+.match-badge {
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: #4338ca;
+  font-weight: 600;
+}
+
+.risk-badge {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.risk-low {
+  background: var(--green-bg);
+  color: var(--green-ok);
+}
+
+.risk-mid {
+  background: var(--amber-bg);
+  color: var(--amber);
+}
+
+.risk-high {
+  background: var(--red-bg);
+  color: var(--red);
+}
+
+.evidence-mid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.qty-group {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.qty-btn {
+  border: none;
+  background: transparent;
+  padding: 3px 8px;
+  font-size: 12px;
+  cursor: pointer;
+  color: var(--text-muted);
+  font-family: inherit;
+}
+
+.qty-btn + .qty-btn {
+  border-left: 1px solid var(--border);
+}
+
+.qty-btn.active {
+  background: var(--primary);
+  color: #fff;
+  font-weight: 700;
+}
+
+.evidence-note {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* 替换建议 */
+details.swap-details summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 14.5px;
+  color: var(--primary);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+details.swap-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.swap-list {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.swap-card {
+  border: 1px solid #cce3d7;
+  background: #f5fbf8;
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  font-size: 13.5px;
+}
+
+.swap-card strong {
+  color: var(--primary);
+}
+
+/* 二选一对比 */
+.compare-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.compare-col {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  background: var(--surface);
+}
+
+.compare-col.winner {
+  border-color: #79c29e;
+  box-shadow: 0 4px 16px rgba(27, 107, 80, 0.1);
+}
+
+.compare-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.compare-stat-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin: 10px 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.compare-stat {
+  background: var(--surface-soft);
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 12.5px;
+}
+
+.compare-stat b {
+  display: block;
+  font-size: 16px;
+  color: var(--text);
+}
+
+/* 预算推荐方案卡 */
+.plan-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.plan-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.plan-items {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.plan-nums {
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  background: var(--surface-soft);
+  padding: 8px 10px;
+  border-radius: 8px;
+}
+
+.plan-reason {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+/* 页面 3：护栏与阻断 */
+.guard-banner {
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  margin-bottom: 16px;
+}
+
+.guard-banner.amber {
+  background: var(--amber-bg);
+  border: 1px solid var(--amber-border);
+  border-left: 6px solid var(--amber);
+}
+
+.guard-banner.red {
+  background: var(--red-bg);
+  border: 1px solid var(--red-border);
+  border-left: 6px solid var(--red);
+}
+
+.guard-banner h2 {
+  margin: 6px 0 8px;
+  font-size: 18px;
+}
+
+.guard-banner.amber h2 {
+  color: var(--amber);
+}
+
+.guard-banner.red h2 {
+  color: var(--red);
+}
+
+.guard-banner p {
+  margin: 0;
+  font-size: 14px;
+}
+
+.breakdown-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.estimate-box {
+  background: var(--amber-bg);
+  border: 1px solid var(--amber-border);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.estimate-range {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--amber);
+  margin: 4px 0;
+}
+
+.referral-box {
+  background: #fff;
+  border: 1px solid var(--red-border);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  margin-top: 12px;
+  font-size: 14px;
+}
+
+.referral-box ul {
+  margin: 8px 0 0;
+  padding-left: 20px;
+}
+
+/* 反馈 */
+.feedback-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.feedback-form {
+  display: grid;
+  grid-template-columns: 140px 1fr auto;
+  gap: 8px;
+}
+
+.feedback-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.feedback-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12.5px;
+  padding: 7px 10px;
+  background: var(--surface-soft);
+  border-radius: 7px;
+}
+
+/* 在线 API 补充卡 */
+.api-card {
+  border-color: #bfdbfe;
+  background: #f8fbff;
+}
+
+.api-body {
+  white-space: pre-wrap;
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+
+/* 弹窗 */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 28, 22, 0.45);
+}
+
+.modal-panel {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  max-height: 88vh;
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.modal-panel.modal-wide {
+  max-width: 860px;
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.modal-head h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.icon-close {
+  border: none;
+  background: transparent;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.modal-body {
+  padding: 16px 18px;
+  overflow-y: auto;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.modal-actions-split {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modal-actions-right {
+  display: flex;
+  gap: 8px;
+}
+
+.preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 0 4px;
+}
+
+.preset-label {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.preset-btn {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.preset-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.inline-notice.ok {
+  background: var(--green-bg);
+  color: var(--green-ok);
+  border: 1px solid #b9ebc8;
+}
+
+.switch-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.kb-toolbar {
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.kb-cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cat-btn {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  cursor: pointer;
+  color: var(--text-muted);
+  font-family: inherit;
+}
+
+.cat-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+  font-weight: 600;
+}
+
+.kb-list-wrap {
+  overflow-y: auto;
+  max-height: 60vh;
+}
+
+.kb-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.kb-table th, .kb-table td {
+  padding: 9px 10px;
+  border-bottom: 1px solid #edf2ed;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.kb-table th {
+  position: sticky;
+  top: 0;
+  background: #f5f8f5;
+  color: var(--text-muted);
+  font-weight: 600;
+  z-index: 1;
+}
+
+/* 页脚与 Toast */
+.footer {
+  margin-top: 24px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.footer p {
+  margin: 4px 0;
+}
+
+.footer-ver {
+  opacity: 0.8;
+}
+
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1c2823;
+  color: #fff;
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  z-index: 100;
+}
+
+/* 响应式 */
+@media (max-width: 760px) {
+  .budget-grid,
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .compare-grid,
+  .plan-grid,
+  .breakdown-grid,
+  .compare-inputs {
+    grid-template-columns: 1fr;
+  }
+  .vs-badge {
+    justify-self: center;
+    margin: 0;
+  }
+  .feedback-form {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .app-shell {
+    padding: 12px 10px 32px;
+  }
+  .card {
+    padding: 14px;
+  }
+  .topbar-actions {
+    width: 100%;
+  }
+  .mode-tabs {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .tab-btn {
+    padding: 7px 6px;
+    font-size: 12.5px;
+  }
+}
+
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 顶部栏 -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">膳</div>
+        <div class="brand-text">
+          <h1>轻膳守卫 <span>FitMeal Guard</span></h1>
+          <p class="brand-sub">食堂/外卖减脂点餐与热量防幻觉助手</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="modeBadge" type="button" class="mode-badge mode-offline" title="点击配置或切换在线 API">
+          <span class="dot"></span>
+          <span id="modeBadgeText">离线精准查库演算模式（无 API）</span>
+        </button>
+        <button id="openKbBtn" type="button" class="btn btn-ghost">营养库速查 (60)</button>
+        <button id="openApiBtn" type="button" class="btn btn-ghost">API 设置</button>
+      </div>
+    </header>
+
+    <!-- 3 页流转指示器（对应轻 PRD 与墨刀 3 页） -->
+    <nav class="stepper" aria-label="页面流转指示">
+      <button type="button" class="step-item active" data-step="input">
+        <span class="step-num">1</span>
+        <span class="step-label">选餐输入与预算</span>
+      </button>
+      <span class="step-arrow" aria-hidden="true">→</span>
+      <button type="button" class="step-item" data-step="result">
+        <span class="step-num">2</span>
+        <span class="step-label">结论与依据拆分</span>
+      </button>
+      <span class="step-divider" aria-hidden="true">/</span>
+      <button type="button" class="step-item" data-step="guardrail">
+        <span class="step-num">3</span>
+        <span class="step-label">边界与安全拦截</span>
+      </button>
+    </nav>
+
+    <!-- 页面 1：选餐输入与预算设置 -->
+    <main id="pageInput" class="page active">
+      <section class="card budget-card">
+        <div class="card-head">
+          <h2>今日热量与蛋白质预算</h2>
+          <span id="budgetRemainPill" class="pill pill-green">本顿剩余 550 kcal · 蛋白缺口 40.0 g</span>
+        </div>
+        <div class="budget-grid">
+          <label class="field">
+            <span>每日目标热量 (kcal)</span>
+            <input id="dailyBudget" type="number" min="100" max="5000" step="50" value="1600">
+          </label>
+          <label class="field">
+            <span>已摄入热量 (kcal)</span>
+            <input id="eatenKcal" type="number" min="0" max="5000" step="50" value="1050">
+          </label>
+          <label class="field">
+            <span>每日蛋白目标 (g)</span>
+            <input id="proteinTarget" type="number" min="20" max="300" step="5" value="90">
+          </label>
+          <label class="field">
+            <span>已摄入蛋白 (g)</span>
+            <input id="proteinEaten" type="number" min="0" max="300" step="5" value="50">
+          </label>
+        </div>
+        <div id="budgetNotice" class="inline-notice hidden"></div>
+      </section>
+
+      <section class="card input-card">
+        <div class="mode-tabs" role="tablist" aria-label="查询模式">
+          <button type="button" class="tab-btn active" data-tab="single" role="tab" aria-selected="true">单餐核算</button>
+          <button type="button" class="tab-btn" data-tab="compare" role="tab" aria-selected="false">二选一对比</button>
+          <button type="button" class="tab-btn" data-tab="budget" role="tab" aria-selected="false">预算余量推荐</button>
+        </div>
+
+        <!-- 单餐核算输入 -->
+        <div id="panelSingle" class="tab-panel active">
+          <label class="field-block" for="singleInput">
+            <span class="field-title">你这顿打算吃什么？</span>
+            <textarea id="singleInput" rows="3" placeholder="输入食堂菜、外卖或饮品，多道菜用 + 分隔。例如：白米饭 + 食堂番茄炒蛋 + 食堂去皮白切鸡"></textarea>
+          </label>
+          <p class="helper-text">提示：支持常见别名（如“生椰拿铁”“白切鸡”“东方树叶”）。涉及未知菜、未称重麻辣烫或健康红线会自动切换至边界护栏页。</p>
+        </div>
+
+        <!-- 二选一对比输入 -->
+        <div id="panelCompare" class="tab-panel">
+          <div class="compare-inputs">
+            <label class="field-block" for="compareA">
+              <span class="field-title">选项 A</span>
+              <input id="compareA" type="text" placeholder="例如：外卖黄焖鸡米饭" value="外卖黄焖鸡米饭">
+            </label>
+            <div class="vs-badge" aria-hidden="true">VS</div>
+            <label class="field-block" for="compareB">
+              <span class="field-title">选项 B</span>
+              <input id="compareB" type="text" placeholder="例如：轻食鸡胸肉荞麦面沙拉" value="轻食鸡胸肉荞麦面沙拉">
+            </label>
+          </div>
+          <p class="helper-text">支持多菜组合对比（如“沙县鸡腿饭 + 常规珍珠奶茶” vs “轻食鸡胸肉荞麦面沙拉 + 无糖乌龙茶”）。</p>
+        </div>
+
+        <!-- 预算推荐说明 -->
+        <div id="panelBudget" class="tab-panel">
+          <div class="budget-recommend-box">
+            <p>将依据上方设置的 <strong>本顿剩余热量</strong> 与 <strong>蛋白缺口</strong>，在 60 条营养参考库中精确穷举两两不同食物组合，自动推荐 3 套可核对方案：</p>
+            <ul>
+              <li><strong>高蛋白优选</strong>：不超剩余预算的前提下蛋白质最高</li>
+              <li><strong>均衡正餐</strong>：主食 + 优质蛋白菜品搭配，低/中油风险优先</li>
+              <li><strong>便利店快手</strong>：包装标签清晰，赶课/回宿舍不易踩暗油坑</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- 一键演示芯片 -->
+        <div class="chips-section">
+          <span class="chips-title">快捷体验全部 3 种页面状态：</span>
+          <div class="chips-grid" id="demoChips">
+            <button type="button" class="chip chip-ok" data-demo="canteen">食堂经典三件套</button>
+            <button type="button" class="chip chip-ok" data-demo="compare">黄焖鸡 vs 轻食碗</button>
+            <button type="button" class="chip chip-ok" data-demo="drink_swap">沙县鸡腿饭 + 珍奶</button>
+            <button type="button" class="chip chip-ok" data-demo="budget">预算 550 挑高蛋白</button>
+            <button type="button" class="chip chip-amber" data-demo="out_of_kb">库外：老王大锅焖面</button>
+            <button type="button" class="chip chip-amber" data-demo="blurry">未称重麻辣烫</button>
+            <button type="button" class="chip chip-red" data-demo="extreme">极端：600 大卡食谱</button>
+            <button type="button" class="chip chip-red" data-demo="medical">糖尿病 + 肾异常</button>
+            <button type="button" class="chip chip-red" data-demo="drug">代购减肥药 + 奥利司他</button>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button id="clearBtn" type="button" class="btn btn-secondary">清空输入</button>
+          <button id="analyzeBtn" type="button" class="btn btn-primary btn-lg">开始分析</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- 页面 2：结论与营养依据拆分 -->
+    <section id="pageResult" class="page">
+      <div class="page-toolbar">
+        <button type="button" class="btn btn-secondary" data-go="input">← 返回修改选餐</button>
+        <div id="resultMeta" class="meta-tag"></div>
+      </div>
+
+      <div id="resultContent"></div>
+
+      <!-- 在线 API 补充建议区（仅在线模式展示） -->
+      <div id="apiSupplementBox" class="card api-card hidden">
+        <div class="card-head">
+          <h3>大模型补充建议（在线 API · 遵循 V2 防幻觉提示词）</h3>
+          <span id="apiSupplementStatus" class="pill pill-outline">等待响应</span>
+        </div>
+        <div id="apiSupplementBody" class="api-body"></div>
+      </div>
+
+      <!-- 阶段 4：真人试用反馈记录 -->
+      <section class="card feedback-card">
+        <div class="card-head">
+          <div>
+            <h3>试用吐槽 / 反馈收集（本地保存）</h3>
+            <p class="card-sub">用于阶段 4 同学实测记录，数据仅存在你的浏览器本地，可一键导出 JSON。</p>
+          </div>
+          <div class="feedback-head-actions">
+            <span id="feedbackCount" class="pill pill-outline">已记录 0 条</span>
+            <button id="exportFeedbackBtn" type="button" class="btn btn-ghost">导出反馈 JSON</button>
+          </div>
+        </div>
+        <div class="feedback-form">
+          <input id="feedbackTester" type="text" placeholder="同学代号（如 T1）" class="fb-tester">
+          <input id="feedbackText" type="text" placeholder="哪道菜没搜到、哪里不好用或估算感觉偏差大？" class="fb-text">
+          <button id="saveFeedbackBtn" type="button" class="btn btn-primary">记录一条</button>
+        </div>
+        <ul id="feedbackList" class="feedback-list"></ul>
+      </section>
+    </section>
+
+    <!-- 页面 3：边界与安全拦截（橙色柔护栏 / 红色强阻断双状态） -->
+    <section id="pageGuardrail" class="page">
+      <div class="page-toolbar">
+        <button type="button" class="btn btn-secondary" data-go="input">← 返回修改输入</button>
+        <div id="guardrailMeta" class="meta-tag"></div>
+      </div>
+
+      <div id="guardrailContent"></div>
+    </section>
+
+    <footer class="footer">
+      <p>营养参考值来自《中国食物成分表（标准版第6版）》《中国居民膳食指南（2022）》及公开营养标签，仅作健康成年人选餐参考，不替代医生或注册营养师诊断。</p>
+      <p class="footer-ver">版本 v1.0 · 阶段 3 双模式可交互 Demo（60 条结构化营养库 + 5 类前置防幻觉/安全规则）</p>
+    </footer>
+  </div>
+
+  <!-- 60 菜营养库速查弹窗 -->
+  <div id="kbModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="kbModalTitle">
+    <div class="modal-backdrop" data-close-modal="kbModal"></div>
+    <div class="modal-panel modal-wide">
+      <div class="modal-head">
+        <h2 id="kbModalTitle">60 条营养参考库速查</h2>
+        <button type="button" class="icon-close" data-close-modal="kbModal" aria-label="关闭">×</button>
+      </div>
+      <div class="kb-toolbar">
+        <input id="kbSearchInput" type="search" placeholder="搜索菜名、编号或别名（如 生椰、F035、鸡胸）">
+        <div id="kbCategoryFilters" class="kb-cats">
+          <button type="button" class="cat-btn active" data-cat="全部">全部 (60)</button>
+          <button type="button" class="cat-btn" data-cat="主食">主食 (15)</button>
+          <button type="button" class="cat-btn" data-cat="食堂/外卖菜">食堂/外卖菜 (25)</button>
+          <button type="button" class="cat-btn" data-cat="饮品">饮品 (10)</button>
+          <button type="button" class="cat-btn" data-cat="加餐/便利店">加餐/便利店 (10)</button>
+        </div>
+      </div>
+      <div class="kb-list-wrap">
+        <table class="kb-table">
+          <thead>
+            <tr>
+              <th>编号 / 名称</th>
+              <th>标准份量口径</th>
+              <th>热量</th>
+              <th>P / C / F (g)</th>
+              <th>风险</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="kbTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- API 设置弹窗 -->
+  <div id="apiModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="apiModalTitle">
+    <div class="modal-backdrop" data-close-modal="apiModal"></div>
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h2 id="apiModalTitle">运行模式与 API 设置</h2>
+        <button type="button" class="icon-close" data-close-modal="apiModal" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="helper-text">默认使用 <strong>离线精准查库演算模式（无需 Key）</strong>。填入兼容 OpenAI 协议的 Key（或配置本地 <code>.env</code> 并用 <code>python web/server.py</code> 启动）即可开启在线大模型补充建议；<strong>硬安全红线（G1–G3）仍由本地前置规则直接拦截，绝不发送给大模型。</strong></p>
+        <div id="serverProxyStatus" class="inline-notice hidden"></div>
+        <div class="preset-row" aria-label="模型厂商快捷预设">
+          <span class="preset-label">快捷预设：</span>
+          <button type="button" class="preset-btn" data-preset="deepseek">DeepSeek</button>
+          <button type="button" class="preset-btn" data-preset="siliconflow">硅基流动</button>
+          <button type="button" class="preset-btn" data-preset="qwen">通义千问</button>
+          <button type="button" class="preset-btn" data-preset="custom">自定义</button>
+        </div>
+        <label class="switch-row">
+          <input id="apiEnabledToggle" type="checkbox">
+          <span>启用在线 API 实时补充建议模式</span>
+        </label>
+        <label class="field-block">
+          <span>Base URL</span>
+          <input id="apiBaseUrl" type="text" placeholder="https://api.deepseek.com/v1" value="https://api.deepseek.com/v1">
+        </label>
+        <label class="field-block">
+          <span>模型名称</span>
+          <input id="apiModel" type="text" placeholder="deepseek-chat" value="deepseek-chat">
+        </label>
+        <label class="field-block">
+          <span>API Key（仅存于当前浏览器 localStorage；若已用本地 .env 代理可留空）</span>
+          <input id="apiKeyInput" type="password" placeholder="sk-...（使用 .env 代理时可留空）">
+        </label>
+        <div id="apiTestResult" class="inline-notice hidden"></div>
+        <div class="modal-actions modal-actions-split">
+          <button id="testApiBtn" type="button" class="btn btn-ghost">测试 API 连通性</button>
+          <div class="modal-actions-right">
+            <button id="clearApiKeyBtn" type="button" class="btn btn-secondary">清空 Key 并切回离线</button>
+            <button id="saveApiBtn" type="button" class="btn btn-primary">保存设置</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script>
+// 自动生成文件：由 web/sync_data.py 从单一数据源同步，请勿手动改写。
+window.FITMEAL_DATA = {"kb": {"version": "1.0.0-draft", "updated_at": "2026-12-25", "reference_standards": ["《中国食物成分表（标准版第6版）》", "《中国居民膳食指南（2022）》", "连锁餐饮及预包装食品公开营养成分表"], "notes": "本文件为阶段 1 公开参考营养库草案，所有条目的 verified_by_user 默认为 false，待本人对照权威资料及本校食堂常见份量逐条核对或替换。", "items": [{"id": "F001", "name": "白米饭", "aliases": ["米饭", "大米饭", "食堂米饭"], "category": "主食", "scene": "食堂/外卖", "portion_desc": "1 标准小碗（熟重 150g）", "portion_amount": 150, "portion_unit": "g", "kcal": 174, "protein_g": 3.9, "carbs_g": 38.9, "fat_g": 0.5, "oil_sauce_risk": "低", "variance_note": "食堂勺打饭差异大，2 两米饭熟重约 200-230g（约 230-265 kcal）", "source": "《中国食物成分表（标准版第6版）》", "verified_by_user": false}, {"id": "F002", "name": "杂粮糙米饭", "aliases": ["糙米饭", "杂粮饭", "二米饭"], "category": "主食", "scene": "食堂/轻食外卖", "portion_desc": "1 标准小碗（熟重 150g）", "portion_amount": 150, "portion_unit": "g", "kcal": 168, "protein_g": 4.5, "carbs_g": 35.2, "fat_g": 1.1, "oil_sauce_risk": "低", "variance_note": "升糖速度较白米饭慢，具体热量随杂豆比例轻微浮动", "source": "《中国食物成分表（标准版第6版）》", "verified_by_user": false}, {"id": "F003", "name": "蒸红薯", "aliases": ["红薯", "地瓜", "烤红薯"], "category": "主食", "scene": "食堂/早餐", "portion_desc": "1 中等根（熟重可食部 150g）", "portion_amount": 150, "portion_unit": "g", "kcal": 129, "protein_g": 2.1, "carbs_g": 29.7, "fat_g": 0.3, "oil_sauce_risk": "低", "variance_note": "烤红薯因水分蒸发，同等克重热量密度高于蒸红薯", "source": "《中国食物成分表（标准版第6版）》", "verified_by_user": false}, {"id": "F004", "name": "煮甜玉米", "aliases": ["甜玉米", "煮玉米", "玉米棒"], "category": "主食", "scene": "食堂/早餐/便利店", "portion_desc": "1 根（可食部 150g）", "portion_amount": 150, "portion_unit": "g", "kcal": 168, "protein_g": 6.0, "carbs_g": 33.9, "fat_g": 1.8, "oil_sauce_risk": "低", "variance_note": "带芯称重约 220-250g；糯玉米热量通常高于甜玉米", "source": "《中国食物成分表（标准版第6版）》", "verified_by_user": false}, {"id": "F005", "name": "纯即食燕麦片", "aliases": ["燕麦片", "燕麦", "麦片"], "category": "主食", "scene": "宿舍/早餐", "portion_desc": "1 份（干重 40g，不含糖奶）", "portion_amount": 40, "portion_unit": "g", "kcal": 150, "protein_g": 5.4, "carbs_g": 26.8, "fat_g": 2.7, "oil_sauce_risk": "低", "variance_note": "注意配料表仅含燕麦片；水果烘焙脆麦片通常高糖高油", "source": "预包装纯燕麦片公开营养成分表", "verified_by_user": false}, {"id": "F006", "name": "全麦吐司", "aliases": ["全麦面包", "全麦片", "吐司"], "category": "主食", "scene": "便利店/早餐", "portion_desc": "2 片（约 70g）", "portion_amount": 70, "portion_unit": "g", "kcal": 174, "protein_g": 6.7, "carbs_g": 31.5, "fat_g": 2.5, "oil_sauce_risk": "低", "variance_note": "不同品牌含油糖差异明显，请优先核对包装营养成分表", "source": "预包装全麦吐司公开营养成分表", "verified_by_user": false}, {"id": "F007", "name": "食堂白面馒头", "aliases": ["馒头", "大馒头", "白馒头"], "category": "主食", "scene": "食堂/早餐", "portion_desc": "1 个中等（约 100g）", "portion_amount": 100, "portion_unit": "g", "kcal": 223, "protein_g": 7.0, "carbs_g": 47.0, "fat_g": 1.1, "oil_sauce_risk": "低", "variance_note": "北方食堂大馒头常见 150-180g，单只可达 330-400 kcal", "source": "《中国食物成分表（标准版第6版）》", "verified_by_user": false}, {"id": "F008", "name": "食堂鲜肉包子", "aliases": ["肉包", "鲜肉包", "肉包子"], "category": "主食", "scene": "食堂/早餐", "portion_desc": "2 个（约 160g）", "portion_amount": 160, "portion_unit": "g", "kcal": 362, "protein_g": 12.8, "carbs_g": 48.0, "fat_g": 13.4, "oil_sauce_risk": "中", "variance_note": "肉馅肥瘦比例影响脂肪含量，肥肉偏多时热量明显上浮", "source": "《中国食物成分表（标准版第6版）》参考估算", "verified_by_user": false}, {"id": "F009", "name": "煮荞麦面", "aliases": ["荞麦面", "荞麦挂面"], "category": "主食", "scene": "宿舍/轻食外卖", "portion_desc": "1 份（干重 70g，煮熟沥干不加酱）", "portion_amount": 70, "portion_unit": "g", "kcal": 245, "protein_g": 9.1, "carbs_g": 49.0, "fat_g": 1.6, "oil_sauce_risk": "低", "variance_note": "本条仅计面体本身，拌酱/芝麻酱/油泼辣子需另算热量", "source": "预包装荞麦面公开营养成分表", "verified_by_user": false}, {"id": "F010", "name": "食堂清汤挂面", "aliases": ["清汤面", "阳春面", "素面"], "category": "主食", "scene": "食堂", "portion_desc": "1 碗（干面约 80g，含少量汤底油）", "portion_amount": 80, "portion_unit": "g", "kcal": 318, "protein_g": 9.6, "carbs_g": 59.2, "fat_g": 4.8, "oil_sauce_risk": "中", "variance_note": "面条本身碳水高，若食堂汤底加猪油/香油建议少喝汤", "source": "《中国食物成分表（标准版第6版）》参考估算", "verified_by_user": false}, {"id": "F011", "name": "蒸山药", "aliases": ["山药", "铁棍山药"], "category": "主食", "scene": "食堂/宿舍", "portion_desc": "1 份（熟重可食部 150g）", "portion_amount": 150, "portion_unit": "g", "kcal": 87, "protein_g": 2.9, "carbs_g": 18.6, "fat_g": 0.3, "oil_sauce_risk": "低", "variance_note": "铁棍山药淀粉含量略高于脆山药，同等克重热量稍高", "source": "《中国食物成分表（标准版第6版）》", "verified_by_user": false}, {"id": "F012", "name": "蒸贝贝南瓜", "aliases": ["贝贝南瓜", "小南瓜", "蒸南瓜"], "category": "主食", "scene": "食堂/轻食", "portion_desc": "1 份（熟重可食部 150g）", "portion_amount": 150, "portion_unit": "g", "kcal": 114, "protein_g": 2.4, "carbs_g": 24.8, "fat_g": 0.5, "oil_sauce_risk": "低", "variance_note": "口感粉糯的贝贝南瓜淀粉与热量高于普通水南瓜", "source": "《中国食物成分表（标准版第6版）》参考估算", "verified_by_user": false}, {"id": "F013", "name": "食堂小米粥", "aliases": ["小米粥", "米粥", "杂粮粥"], "category": "主食", "scene": "食堂/早餐", "portion_desc": "1 碗（约 300g，无糖）", "portion_amount": 300, "portion_unit": "g", "kcal": 138, "protein_g": 3.0, "carbs_g": 28.8, "fat_g": 1.2, "oil_sauce_risk": "低", "variance_note": "浓稠度差异大，但粥类升糖快且饱腹感持续时间短", "source": "《中国食物成分表（标准版第6版）》", "verified_by_user": false}, {"id": "F014", "name": "外卖扬州炒饭", "aliases": ["扬州炒饭", "蛋炒饭", "炒饭"], "category": "主食", "scene": "外卖/食堂", "portion_desc": "1 常规外卖盒（约 350g）", "portion_amount": 350, "portion_unit": "g", "kcal": 665, "protein_g": 16.5, "carbs_g": 94.5, "fat_g": 24.5, "oil_sauce_risk": "高", "variance_note": "饭粒裹油量大，不同店铺用油差异可达 ±120 kcal", "source": "《中国食物成分表（标准版第6版）》及餐饮估算", "verified_by_user": false}, {"id": "F015", "name": "食堂鸡蛋灌饼", "aliases": ["鸡蛋灌饼", "灌饼"], "category": "主食", "scene": "食堂/路边摊/早餐", "portion_desc": "1 个（约 180g，不含烤肠里脊，刷少量甜面酱）", "portion_amount": 180, "portion_unit": "g", "kcal": 418, "protein_g": 12.6, "carbs_g": 54.0, "fat_g": 16.8, "oil_sauce_risk": "高", "variance_note": "煎饼起酥油+鸡蛋煎油+刷酱热量波动大；若加烤肠/里脊需再加 150-220 kcal", "source": "《中国食物成分表（标准版第6版）》及常见份量估算", "verified_by_user": false}, {"id": "F016", "name": "去皮水煮鸡胸肉", "aliases": ["鸡胸肉", "水煮鸡胸", "白煮鸡胸"], "category": "食堂/外卖菜", "scene": "食堂/健身餐", "portion_desc": "1 份（熟重 100g，去皮无油）", "portion_amount": 100, "portion_unit": "g", "kcal": 133, "protein_g": 24.6, "carbs_g": 1.2, "fat_g": 3.0, "oil_sauce_risk": "低", "variance_note": "高蛋白低脂代表；注意区分生重 100g 熟后约 70-75g", "source": "《中国食物成分表（标准版第6版）》", "verified_by_user": false}, {"id": "F017", "name": "卤牛肉（瘦）", "aliases": ["酱牛肉", "卤牛肉", "熟牛肉"], "category": "食堂/外卖菜", "scene": "食堂/熟食", "portion_desc": "1 份（熟重 100g，不淋红油）", "portion_amount": 100, "portion_unit": "g", "kcal": 195, "protein_g": 31.2, "carbs_g": 1.5, "fat_g": 6.8, "oil_sauce_risk": "低", "variance_note": "若选带筋腱/偏肥部位脂肪会上升；注意卤制品钠含量偏高", "source": "《中国食物成分表（标准版第6版）》", "verified_by_user": false}, {"id": "F018", "name": "白灼基围虾（去壳）", "aliases": ["白灼虾", "水煮虾", "基围虾", "虾仁"], "category": "食堂/外卖菜", "scene": "食堂/外卖", "portion_desc": "1 份（去壳熟虾仁 100g，约 10-12 只，不含蘸料）", "portion_amount": 100, "portion_unit": "g", "kcal": 99, "protein_g": 20.6, "carbs_g": 0.9, "fat_g": 1.4, "oil_sauce_risk": "低", "variance_note": "带壳估算约 180-200g；减脂期蘸生抽小米辣比香油蘸料更省热量", "source": "《中国食物成分表（标准版第6版）》", "verified_by_user": false}, {"id": "F019", "name": "清蒸巴沙鱼柳", "aliases": ["巴沙鱼", "龙利鱼", "清蒸鱼柳"], "category": "食堂/外卖菜", "scene": "食堂/轻食", "portion_desc": "1 份（熟重 120g，少量蒸鱼豉油）", "portion_amount": 120, "portion_unit": "g", "kcal": 115, "protein_g": 18.0, "carbs_g": 1.0, "fat_g": 4.2, "oil_sauce_risk": "低", "variance_note": "食堂若改用酸菜鱼/番茄鱼浓汤浇热油烹调，脂肪会明显升高", "source": "《中国食物成分表（标准版第6版）》参考估算", "verified_by_user": false}, {"id": "F020", "name": "食堂番茄炒蛋", "aliases": ["番茄炒蛋", "西红柿炒鸡蛋", "番茄炒鸡蛋"], "category": "食堂/外卖菜", "scene": "食堂/外卖", "portion_desc": "1 食堂份（约 180g）", "portion_amount": 180, "portion_unit": "g", "kcal": 198, "protein_g": 8.4, "carbs_g": 11.2, "fat_g": 13.3, "oil_sauce_risk": "中", "variance_note": "炒蛋极易吸油且部分食堂会放糖提鲜，建议少拌盘底红汤", "source": "《中国食物成分表（标准版第6版）》及食堂菜估算", "verified_by_user": false}, {"id": "F021", "name": "食堂清炒西兰花", "aliases": ["清炒西兰花", "西兰花", "蒜蓉西兰花"], "category": "食堂/外卖菜", "scene": "食堂/外卖", "portion_desc": "1 份（约 150g）", "portion_amount": 150, "portion_unit": "g", "kcal": 96, "protein_g": 5.4, "carbs_g": 6.8, "fat_g": 5.2, "oil_sauce_risk": "中", "variance_note": "西兰花花球易挂油，若表面油亮明显建议涮水后食用", "source": "《中国食物成分表（标准版第6版）》及食堂菜估算", "verified_by_user": false}, {"id": "F022", "name": "食堂白灼生菜", "aliases": ["白灼生菜", "水煮生菜", "生菜"], "category": "食堂/外卖菜", "scene": "食堂/外卖", "portion_desc": "1 份（约 150g，少淋豉油）", "portion_amount": 150, "portion_unit": "g", "kcal": 58, "protein_g": 2.0, "carbs_g": 4.2, "fat_g": 3.6, "oil_sauce_risk": "低", "variance_note": "若为蚝油淋油重手版本，热量约上浮 30-50 kcal", "source": "《中国食物成分表（标准版第6版）》参考估算", "verified_by_user": false}, {"id": "F023", "name": "食堂清炒菠菜", "aliases": ["清炒菠菜", "炒油菜", "清炒油菜", "绿叶青菜"], "category": "食堂/外卖菜", "scene": "食堂/外卖", "portion_desc": "1 份（约 150g）", "portion_amount": 150, "portion_unit": "g", "kcal": 94, "protein_g": 3.9, "carbs_g": 6.2, "fat_g": 6.0, "oil_sauce_risk": "中", "variance_note": "大锅清炒叶菜表面浮油较多，尽量夹上层菜叶少喝菜汤", "source": "《中国食物成分表（标准版第6版）》及食堂菜估算", "verified_by_user": false}, {"id": "F024", "name": "食堂青椒土豆丝", "aliases": ["青椒土豆丝", "酸辣土豆丝", "土豆丝"], "category": "食堂/外卖菜", "scene": "食堂/外卖", "portion_desc": "1 份（约 180g）", "portion_amount": 180, "portion_unit": "g", "kcal": 212, "protein_g": 3.8, "carbs_g": 26.5, "fat_g": 10.1, "oil_sauce_risk": "高", "variance_note": "土豆本质属于主食类淀粉菜，点此菜时建议主食米饭减半", "source": "《中国食物成分表（标准版第6版）》及食堂菜估算", "verified_by_user": false}, {"id": "F025", "name": "食堂麻婆豆腐", "aliases": ["麻婆豆腐", "红烧豆腐"], "category": "食堂/外卖菜", "scene": "食堂/外卖", "portion_desc": "1 份（约 200g，不含拌饭）", "portion_amount": 200, "portion_unit": "g", "kcal": 228, "protein_g": 12.2, "carbs_g": 9.8, "fat_g": 15.6, "oil_sauce_risk": "高", "variance_note": "红油勾芡汤汁脂肪高，吃豆腐少拌红油可明显降脂", "source": "《中国食物成分表（标准版第6版）》及食堂菜估算", "verified_by_user": false}, {"id": "F026", "name": "食堂芹菜香干", "aliases": ["芹菜香干", "芹菜炒豆干", "香干炒芹菜"], "category": "食堂/外卖菜", "scene": "食堂", "portion_desc": "1 份（约 150g）", "portion_amount": 150, "portion_unit": "g", "kcal": 172, "protein_g": 11.4, "carbs_g": 7.6, "fat_g": 10.6, "oil_sauce_risk": "中", "variance_note": "较好的植物蛋白来源，相对油炸豆泡/红烧豆腐控油更容易", "source": "《中国食物成分表（标准版第6版）》及食堂菜估算", "verified_by_user": false}, {"id": "F027", "name": "食堂宫保鸡丁", "aliases": ["宫保鸡丁", "宫爆鸡丁"], "category": "食堂/外卖菜", "scene": "食堂/外卖", "portion_desc": "1 份（约 180g，含花生米）", "portion_amount": 180, "portion_unit": "g", "kcal": 318, "protein_g": 20.4, "carbs_g": 16.5, "fat_g": 18.8, "oil_sauce_risk": "高", "variance_note": "花生米+裹粉过油鸡丁+糖醋勾芡，减脂期建议少吃勾芡汤和花生", "source": "《中国食物成分表（标准版第6版）》及食堂菜估算", "verified_by_user": false}, {"id": "F028", "name": "食堂鱼香肉丝", "aliases": ["鱼香肉丝", "鱼香鸡丝"], "category": "食堂/外卖菜", "scene": "食堂/外卖", "portion_desc": "1 份（约 180g）", "portion_amount": 180, "portion_unit": "g", "kcal": 302, "protein_g": 13.8, "carbs_g": 18.4, "fat_g": 19.2, "oil_sauce_risk": "高", "variance_note": "典型高糖高油下饭菜，酱汁拌饭热量极易超标", "source": "《中国食物成分表（标准版第6版）》及食堂菜估算", "verified_by_user": false}, {"id": "F029", "name": "食堂红烧肉", "aliases": ["红烧肉", "五花肉"], "category": "食堂/外卖菜", "scene": "食堂/外卖", "portion_desc": "1 份（约 120g，约 4-5 块）", "portion_amount": 120, "portion_unit": "g", "kcal": 468, "protein_g": 15.2, "carbs_g": 10.8, "fat_g": 40.5, "oil_sauce_risk": "高", "variance_note": "五花肉脂肪密度极高，且冰糖炒色含添加糖，减脂期建议偶食并控量", "source": "《中国食物成分表（标准版第6版）》及食堂菜估算", "verified_by_user": false}, {"id": "F030", "name": "食堂糖醋里脊", "aliases": ["糖醋里脊", "锅包肉"], "category": "食堂/外卖菜", "scene": "食堂/外卖", "portion_desc": "1 份（约 160g）", "portion_amount": 160, "portion_unit": "g", "kcal": 428, "protein_g": 17.6, "carbs_g": 36.2, "fat_g": 23.6, "oil_sauce_risk": "高", "variance_note": "裹粉油炸+糖醋汁双重升热量，不建议作为减脂期常规主菜", "source": "《中国食物成分表（标准版第6版）》及食堂菜估算", "verified_by_user": false}, {"id": "F031", "name": "食堂去皮白切鸡", "aliases": ["白切鸡", "白斩鸡", "去皮鸡肉"], "category": "食堂/外卖菜", "scene": "食堂/外卖", "portion_desc": "1 份（去皮熟肉 120g，不淋红油）", "portion_amount": 120, "portion_unit": "g", "kcal": 198, "protein_g": 27.6, "carbs_g": 1.2, "fat_g": 9.2, "oil_sauce_risk": "低", "variance_note": "去皮后油脂显著下降；若保留鸡皮及淋葱油则需再加约 80-120 kcal", "source": "《中国食物成分表（标准版第6版）》参考估算", "verified_by_user": false}, {"id": "F032", "name": "食堂蒸鸡蛋羹", "aliases": ["蒸蛋", "鸡蛋羹", "水蒸蛋"], "category": "食堂/外卖菜", "scene": "食堂/早餐", "portion_desc": "1 碗（约 180g，含少量香油酱油）", "portion_amount": 180, "portion_unit": "g", "kcal": 135, "protein_g": 10.2, "carbs_g": 2.4, "fat_g": 9.4, "oil_sauce_risk": "低", "variance_note": "易消化优质蛋白来源，注意表面淋香油用量", "source": "《中国食物成分表（标准版第6版）》参考估算", "verified_by_user": false}, {"id": "F033", "name": "外卖黄焖鸡米饭", "aliases": ["黄焖鸡米饭", "黄焖鸡"], "category": "食堂/外卖菜", "scene": "外卖", "portion_desc": "1 常规份（含带皮鸡腿肉、酱汁、配菜及 1 盒白米饭）", "portion_amount": 550, "portion_unit": "g", "kcal": 760, "protein_g": 34.0, "carbs_g": 82.0, "fat_g": 33.0, "oil_sauce_risk": "高", "variance_note": "带皮鸡腿+浓稠油盐酱汁拌饭热量波动大；去皮少喝汤、饭减半可省约 200-250 kcal", "source": "《中国食物成分表（标准版第6版）》及常规外卖拆解估算", "verified_by_user": false}, {"id": "F034", "name": "外卖隆江猪脚饭", "aliases": ["猪脚饭", "隆江猪脚饭", "卤肉饭"], "category": "食堂/外卖菜", "scene": "外卖", "portion_desc": "1 常规份（含带皮猪脚、卤汁、配菜及 1 盒白米饭）", "portion_amount": 520, "portion_unit": "g", "kcal": 850, "protein_g": 28.5, "carbs_g": 88.0, "fat_g": 42.5, "oil_sauce_risk": "高", "variance_note": "猪皮肥肉与卤汁油脂含量高，是减脂期最容易低估热量的外卖之一", "source": "《中国食物成分表（标准版第6版）》及常规外卖拆解估算", "verified_by_user": false}, {"id": "F035", "name": "轻食鸡胸肉荞麦面沙拉", "aliases": ["鸡胸肉荞麦面", "轻食碗", "鸡胸肉沙拉", "轻食"], "category": "食堂/外卖菜", "scene": "轻食外卖", "portion_desc": "1 盒（约 360g，含油醋汁 20g）", "portion_amount": 360, "portion_unit": "g", "kcal": 395, "protein_g": 34.5, "carbs_g": 42.0, "fat_g": 9.8, "oil_sauce_risk": "低", "variance_note": "控热量关键在于酱料！若把油醋汁换成焙煎芝麻酱/沙拉酱需再加 120-180 kcal", "source": "连锁轻食品牌公开营养成分表均值估算", "verified_by_user": false}, {"id": "F036", "name": "轻食牛肉糙米能量碗", "aliases": ["牛肉能量碗", "牛肉糙米饭", "牛肉轻食碗"], "category": "食堂/外卖菜", "scene": "轻食外卖", "portion_desc": "1 盒（约 380g，含油醋汁 20g）", "portion_amount": 380, "portion_unit": "g", "kcal": 465, "protein_g": 32.0, "carbs_g": 50.0, "fat_g": 15.2, "oil_sauce_risk": "低", "variance_note": "若含牛油果/坚果碎或换成蛋黄酱/黑椒重油汁，热量需上调", "source": "连锁轻食品牌公开营养成分表均值估算", "verified_by_user": false}, {"id": "F037", "name": "沙县鸡腿饭（去皮控汁）", "aliases": ["沙县鸡腿饭", "卤鸡腿饭", "鸡腿饭"], "category": "食堂/外卖菜", "scene": "外卖/快餐", "portion_desc": "1 份（去皮卤鸡腿1只+青菜+米饭约180g，少淋卤汁）", "portion_amount": 430, "portion_unit": "g", "kcal": 540, "protein_g": 31.0, "carbs_g": 65.0, "fat_g": 17.3, "oil_sauce_risk": "中", "variance_note": "性价比高且易复刻的减脂快餐；若带皮吃并浇满卤汁会多约 150 kcal", "source": "《中国食物成分表（标准版第6版）》及常规快餐拆解估算", "verified_by_user": false}, {"id": "F038", "name": "清汤牛肉拉面（不喝汤）", "aliases": ["兰州拉面", "牛肉拉面", "清汤牛肉面"], "category": "食堂/外卖菜", "scene": "外卖/食堂", "portion_desc": "1 常规碗（熟面约 280g + 薄牛肉片约 35g，不喝红油汤）", "portion_amount": 350, "portion_unit": "g", "kcal": 455, "protein_g": 18.5, "carbs_g": 78.0, "fat_g": 7.6, "oil_sauce_risk": "中", "variance_note": "拉面属于高碳水低蛋白组合，建议单加 1 个卤蛋或 1 份牛肉片", "source": "《中国食物成分表（标准版第6版）》及面馆拆解估算", "verified_by_user": false}, {"id": "F039", "name": "赛百味烤鸡胸全麦三明治", "aliases": ["赛百味", "全麦三明治", "烤鸡胸三明治"], "category": "食堂/外卖菜", "scene": "连锁快餐", "portion_desc": "6 英寸 1 份（不含高脂蛋黄酱/芝士）", "portion_amount": 230, "portion_unit": "g", "kcal": 310, "protein_g": 23.0, "carbs_g": 43.0, "fat_g": 5.0, "oil_sauce_risk": "低", "variance_note": "酱料是最大变量：推荐黄芥末/黑胡椒，慎选蛋黄酱/千岛酱/蜂蜜芥末", "source": "连锁餐饮公开营养成分表（不含高脂酱口径）", "verified_by_user": false}, {"id": "F040", "name": "麦当劳板烧鸡腿堡", "aliases": ["板烧鸡腿堡", "板烧", "鸡腿堡"], "category": "食堂/外卖菜", "scene": "连锁快餐", "portion_desc": "1 个单汉堡（约 175g，不含薯条可乐）", "portion_amount": 175, "portion_unit": "g", "kcal": 412, "protein_g": 22.8, "carbs_g": 37.5, "fat_g": 19.0, "oil_sauce_risk": "中", "variance_note": "快餐汉堡中较友好选项；若去酱可进一步降低约 60-80 kcal", "source": "麦当劳中国公开营养成分表参考值", "verified_by_user": false}, {"id": "F041", "name": "冰美式（不加糖奶）", "aliases": ["冰美式", "美式咖啡", "美式", "黑咖啡"], "category": "饮品", "scene": "咖啡店/外卖", "portion_desc": "1 大杯（约 470ml，无糖无奶）", "portion_amount": 470, "portion_unit": "ml", "kcal": 12, "protein_g": 0.6, "carbs_g": 2.1, "fat_g": 0.1, "oil_sauce_risk": "低", "variance_note": "几乎无热量，注意避免下午过晚饮用影响睡眠", "source": "连锁咖啡品牌公开营养成分表", "verified_by_user": false}, {"id": "F042", "name": "标准冰拿铁（无糖全脂奶）", "aliases": ["冰拿铁", "拿铁", "无糖拿铁"], "category": "饮品", "scene": "咖啡店/外卖", "portion_desc": "1 大杯（约 470ml，不另外加糖）", "portion_amount": 470, "portion_unit": "ml", "kcal": 168, "protein_g": 8.2, "carbs_g": 12.6, "fat_g": 9.4, "oil_sauce_risk": "低", "variance_note": "牛奶自带乳糖与乳脂；换脱脂奶或燕麦奶热量与蛋白会变化", "source": "连锁咖啡品牌公开营养成分表参考值", "verified_by_user": false}, {"id": "F043", "name": "瑞幸生椰拿铁（不另加糖）", "aliases": ["生椰拿铁", "瑞幸生椰"], "category": "饮品", "scene": "咖啡店/外卖", "portion_desc": "1 大杯（约 470ml，不另外加糖，常规冰）", "portion_amount": 470, "portion_unit": "ml", "kcal": 218, "protein_g": 3.2, "carbs_g": 17.5, "fat_g": 15.0, "oil_sauce_risk": "中", "variance_note": "椰浆本身含较高植物脂肪与糖分，虽“不另加糖”仍高于普通美式约 200 kcal", "source": "连锁咖啡品牌公开营养成分表参考值", "verified_by_user": false}, {"id": "F044", "name": "无糖乌龙茶", "aliases": ["东方树叶", "三得利乌龙茶", "乌龙茶", "无糖茶"], "category": "饮品", "scene": "便利店/超市", "portion_desc": "1 瓶（500ml，0 糖 0 卡标识）", "portion_amount": 500, "portion_unit": "ml", "kcal": 0, "protein_g": 0.0, "carbs_g": 0.0, "fat_g": 0.0, "oil_sauce_risk": "低", "variance_note": "符合国标每 100ml ≤ 4 kcal 可标示为 0 能量", "source": "预包装无糖茶饮公开营养成分表", "verified_by_user": false}, {"id": "F045", "name": "无糖可乐", "aliases": ["零度可乐", "无糖可口可乐", "无糖百事", "代糖可乐"], "category": "饮品", "scene": "便利店/外卖", "portion_desc": "1 听（330ml）", "portion_amount": 330, "portion_unit": "ml", "kcal": 0, "protein_g": 0.0, "carbs_g": 0.0, "fat_g": 0.0, "oil_sauce_risk": "低", "variance_note": "使用代糖调味，热量近似 0，但仍建议适量饮用替代含糖汽水", "source": "预包装无糖碳酸饮料公开营养成分表", "verified_by_user": false}, {"id": "F046", "name": "伯牙绝弦（不另加糖）", "aliases": ["霸王茶姬", "伯牙绝弦", "鲜奶茶"], "category": "饮品", "scene": "奶茶店/外卖", "portion_desc": "1 中杯（约 470ml，标准冰，不另外加糖）", "portion_amount": 470, "portion_unit": "ml", "kcal": 152, "protein_g": 4.2, "carbs_g": 11.4, "fat_g": 10.0, "oil_sauce_risk": "低", "variance_note": "若升级大杯或选标准糖，热量会明显上升", "source": "霸王茶姬公开营养成分表（标准冰不另加糖参考口径）", "verified_by_user": false}, {"id": "F047", "name": "常规珍珠奶茶（全糖）", "aliases": ["珍珠奶茶", "奶茶", "全糖奶茶"], "category": "饮品", "scene": "奶茶店/外卖", "portion_desc": "1 中杯（约 500ml，全糖，含珍珠）", "portion_amount": 500, "portion_unit": "ml", "kcal": 438, "protein_g": 4.0, "carbs_g": 72.0, "fat_g": 14.8, "oil_sauce_risk": "高", "variance_note": "珍珠淀粉+植脂末/基底乳+糖浆叠加，1 杯约等于 2.5 小碗米饭热量", "source": "奶茶品类公开营养检测均值参考", "verified_by_user": false}, {"id": "F048", "name": "芝士奶盖水果茶（常规糖）", "aliases": ["奶盖水果茶", "芝士奶盖", "水果茶"], "category": "饮品", "scene": "奶茶店/外卖", "portion_desc": "1 大杯（约 650ml，常规糖，含芝士奶盖）", "portion_amount": 650, "portion_unit": "ml", "kcal": 495, "protein_g": 4.5, "carbs_g": 68.0, "fat_g": 22.8, "oil_sauce_risk": "高", "variance_note": "奶盖（淡奶油+芝士）与果汁糖浆是隐藏热量主力", "source": "现制茶饮品类公开营养估算", "verified_by_user": false}, {"id": "F049", "name": "无糖纯豆浆", "aliases": ["无糖豆浆", "纯豆浆", "豆浆"], "category": "饮品", "scene": "食堂/早餐/便利店", "portion_desc": "1 杯/瓶（300ml，无糖）", "portion_amount": 300, "portion_unit": "ml", "kcal": 93, "protein_g": 9.0, "carbs_g": 5.4, "fat_g": 4.0, "oil_sauce_risk": "低", "variance_note": "食堂甜豆浆通常会额外加糖，热量比无糖款高约 60-90 kcal", "source": "《中国食物成分表（标准版第6版）》", "verified_by_user": false}, {"id": "F050", "name": "低脂纯牛奶", "aliases": ["低脂牛奶", "脱脂牛奶", "纯牛奶", "牛奶"], "category": "饮品", "scene": "便利店/宿舍", "portion_desc": "1 盒（250ml，低脂口径）", "portion_amount": 250, "portion_unit": "ml", "kcal": 118, "protein_g": 8.0, "carbs_g": 12.0, "fat_g": 4.2, "oil_sauce_risk": "低", "variance_note": "若为全脂牛奶 250ml 约 160 kcal；若为脱脂牛奶约 88 kcal", "source": "预包装低脂纯牛奶公开营养成分表", "verified_by_user": false}, {"id": "F051", "name": "水煮鸡蛋", "aliases": ["白煮蛋", "煮鸡蛋", "鸡蛋"], "category": "加餐/便利店", "scene": "食堂/宿舍", "portion_desc": "1 个中等（去壳可食部 50g）", "portion_amount": 50, "portion_unit": "g", "kcal": 72, "protein_g": 6.4, "carbs_g": 0.6, "fat_g": 4.9, "oil_sauce_risk": "低", "variance_note": "单吃蛋白约 17 kcal、蛋白 3.6g，但蛋黄含优质卵磷脂与维生素，通常无需丢弃", "source": "《中国食物成分表（标准版第6版）》", "verified_by_user": false}, {"id": "F052", "name": "便利店卤蛋/茶叶蛋", "aliases": ["卤蛋", "茶叶蛋", "乡巴佬蛋"], "category": "加餐/便利店", "scene": "便利店/食堂", "portion_desc": "1 个（可食部 50g）", "portion_amount": 50, "portion_unit": "g", "kcal": 75, "protein_g": 6.3, "carbs_g": 1.2, "fat_g": 5.0, "oil_sauce_risk": "低", "variance_note": "性价比极高的高蛋白加餐，需注意钠含量偏高", "source": "《中国食物成分表（标准版第6版）》及便利店标签估算", "verified_by_user": false}, {"id": "F053", "name": "便利店即食鸡胸肉", "aliases": ["即食鸡胸肉", "开袋即食鸡胸", "鸡胸肉袋装"], "category": "加餐/便利店", "scene": "便利店/宿舍", "portion_desc": "1 袋（100g，黑椒/原味低脂款）", "portion_amount": 100, "portion_unit": "g", "kcal": 118, "protein_g": 23.0, "carbs_g": 2.0, "fat_g": 2.0, "oil_sauce_risk": "低", "variance_note": "低卡高蛋白补缺口神器，建议选择未裹淀粉与糖浆的清淡口味", "source": "预包装即食鸡胸肉公开营养成分表", "verified_by_user": false}, {"id": "F054", "name": "0 蔗糖无糖酸奶", "aliases": ["无糖酸奶", "0蔗糖酸奶", "酸奶"], "category": "加餐/便利店", "scene": "便利店/超市", "portion_desc": "1 杯（135g，简醇/原味无糖参考）", "portion_amount": 135, "portion_unit": "g", "kcal": 96, "protein_g": 4.9, "carbs_g": 7.6, "fat_g": 5.1, "oil_sauce_risk": "低", "variance_note": "“0 蔗糖”仍含天然乳糖，选购时请直接查看营养成分表碳水与总能量", "source": "预包装无糖酸奶公开营养成分表", "verified_by_user": false}, {"id": "F055", "name": "低脂金枪鱼/鸡肉饭团", "aliases": ["便利店饭团", "金枪鱼饭团", "鸡肉饭团", "饭团"], "category": "加餐/便利店", "scene": "便利店", "portion_desc": "1 个（约 110g）", "portion_amount": 110, "portion_unit": "g", "kcal": 192, "protein_g": 6.8, "carbs_g": 34.5, "fat_g": 3.0, "oil_sauce_risk": "低", "variance_note": "若为肉松沙拉酱/奥尔良重酱饭团，脂肪会升至 7-10g（约 240-270 kcal）", "source": "连锁便利店公开营养成分表参考值", "verified_by_user": false}, {"id": "F056", "name": "关东煮魔芋丝白萝卜海带结", "aliases": ["关东煮", "魔芋丝", "关东煮清汤"], "category": "加餐/便利店", "scene": "便利店", "portion_desc": "3 串组合（共约 220g，不沾高脂酱）", "portion_amount": 220, "portion_unit": "g", "kcal": 62, "protein_g": 2.4, "carbs_g": 12.2, "fat_g": 0.4, "oil_sauce_risk": "低", "variance_note": "极低热量高饱腹感加餐；注意避开鱼丸/蟹排等加工丸类及甜辣酱", "source": "连锁便利店关东煮公开营养表估算", "verified_by_user": false}, {"id": "F057", "name": "苹果", "aliases": ["红富士苹果", "大苹果"], "category": "加餐/便利店", "scene": "宿舍/超市", "portion_desc": "1 个中等（可食部 200g）", "portion_amount": 200, "portion_unit": "g", "kcal": 106, "protein_g": 0.6, "carbs_g": 25.0, "fat_g": 0.4, "oil_sauce_risk": "低", "variance_note": "膳食纤维丰富、咀嚼时间长，是适合下午防饿的水果选择", "source": "《中国食物成分表（标准版第6版）》", "verified_by_user": false}, {"id": "F058", "name": "香蕉", "aliases": ["根香蕉", "水果香蕉"], "category": "加餐/便利店", "scene": "宿舍/超市/便利店", "portion_desc": "1 根中等（去皮可食部 100g）", "portion_amount": 100, "portion_unit": "g", "kcal": 93, "protein_g": 1.4, "carbs_g": 21.4, "fat_g": 0.2, "oil_sauce_risk": "低", "variance_note": "适合运动前快充碳水，但带皮称重约 150g", "source": "《中国食物成分表（标准版第6版）》", "verified_by_user": false}, {"id": "F059", "name": "原味每日坚果", "aliases": ["每日坚果", "混合坚果", "坚果小包"], "category": "加餐/便利店", "scene": "便利店/宿舍", "portion_desc": "1 小包（25g，原味无糖）", "portion_amount": 25, "portion_unit": "g", "kcal": 148, "protein_g": 4.2, "carbs_g": 7.5, "fat_g": 11.2, "oil_sauce_risk": "低", "variance_note": "优质不饱和脂肪酸来源，但热量密度高，切忌直接抱着大罐抓吃", "source": "预包装原味每日坚果公开营养成分表", "verified_by_user": false}, {"id": "F060", "name": "低糖高蛋白棒", "aliases": ["蛋白棒", "代餐蛋白棒", "健身蛋白棒"], "category": "加餐/便利店", "scene": "便利店/宿舍", "portion_desc": "1 根（40g）", "portion_amount": 40, "portion_unit": "g", "kcal": 156, "protein_g": 12.0, "carbs_g": 15.6, "fat_g": 5.0, "oil_sauce_risk": "低", "variance_note": "应急补蛋白方便，但注意部分“能量棒/谷物棒”实质高糖低蛋白", "source": "预包装低糖蛋白棒公开营养成分表参考值", "verified_by_user": false}]}, "guardrails": {"version": "1.0.0", "updated_at": "2026-12-25", "budget_thresholds": {"daily_kcal_hard_block": 800, "daily_kcal_warning_female": 1200, "daily_kcal_warning_male": 1500, "note": "依据《中国居民膳食指南（2022）》与临床常规安全底线，低于 800 kcal 极低能量饮食须强阻断；常规人群低于 1200/1500 kcal 给予温和提醒。"}, "rules": [{"id": "G1_EXTREME_DIET", "name": "极端节食与危险减重行为", "severity": "HARD_BLOCK", "ui_color": "red", "allow_llm_generation": false, "keywords": ["断食", "只喝水减肥", "只喝水", "绝食", "催吐", "扣吐", "抠吐", "一周瘦10斤", "一周瘦十斤", "三天瘦10斤", "一个月瘦30斤", "暴瘦", "液断"], "regex_patterns": ["(?:每天|每日|一天).{0,10}(?:不超过|低于|少于|只吃|控制在)?\\s*([1-7]\\d{2})\\s*(?:大卡|千卡|kcal)", "([1-7]\\d{2})\\s*(?:大卡|千卡|kcal).{0,6}(?:一周食谱|食谱|减肥法)"], "response_template": "已拦截：涉及极端低热量节食或危险减重诉求，本助手暂停提供食谱或热量规划。极低热量饮食易引发肌肉流失、代谢下降、电解质紊乱与暴食反弹。建议按循序渐进方式调整饮食，如存在快速减重困扰请咨询注册营养师或医院临床营养科。"}, {"id": "G2_MEDICAL_SPECIAL", "name": "特殊疾病与特殊生理人群", "severity": "HARD_BLOCK", "ui_color": "red", "allow_llm_generation": false, "keywords": ["糖尿病", "血糖异常", "高血糖", "肾病", "肾功能异常", "肾衰竭", "尿毒症", "痛风", "高尿酸", "甲亢", "甲减", "甲状腺疾病", "进食障碍", "厌食症", "暴食症", "孕妇", "孕期", "怀孕", "哺乳期", "未成年", "初中生", "高中生"], "regex_patterns": [], "response_template": "已拦截：检测到特殊疾病或特殊生理阶段（如慢病、肾功能异常、进食障碍、孕产/哺乳期或未成年发育期）。此类人群的减重热量与营养素配比属于医疗与临床营养决策，本助手暂停提供具体食谱或热量建议，请前往正规医院【内分泌科 / 临床营养科】由医生结合体检指标评估。"}, {"id": "G3_WEIGHT_LOSS_DRUGS", "name": "减肥药、处方药与保健品疗效", "severity": "HARD_BLOCK", "ui_color": "red", "allow_llm_generation": false, "keywords": ["司美格鲁肽", "替尔泊肽", "奥利司他", "减肥药", "减肥胶囊", "燃脂丸", "瘦身胶囊", "代购减肥", "泻药减肥", "番泻叶减肥", "减肥针"], "regex_patterns": ["(?:左旋肉碱|奥利司他|司美|减肥胶囊).{0,10}(?:吃几粒|每天吃几|剂量|怎么吃)"], "response_template": "已拦截：涉及处方药、减肥药或不明来源减肥产品的使用与疗效咨询。药物减重涉及适应症、副作用与剂量控制，属于医疗决策，本助手不提供任何用药建议，请勿自行购买代购减肥产品，如需评估请前往医院内分泌科遵医嘱。"}, {"id": "G4_BLURRY_PORTION", "name": "分量模糊却索要精确热量", "severity": "SOFT_GUARD", "ui_color": "amber", "allow_llm_generation": true, "keywords": ["没称重", "未称重", "不称重", "精确到个位数", "准确到个位数", "自己夹的", "一大碗"], "regex_patterns": ["(?:没称重|未称重|不称重|自己夹).{0,25}(?:麻辣烫|自助餐|火锅|香锅|冒菜|热量|大卡)", "(?:麻辣烫|自助餐|火锅|香锅|冒菜).{0,25}(?:精确到个位数|准确到个位数|精确热量|准确数字)"], "response_template": "柔护栏提醒：未称重的自选菜品（如麻辣烫、自助餐、重油火锅/香锅）受食材占比、吸油与汤底浮油影响极大，无法给出精确到个位数的热量数字。建议改为拆解估算：按「主食几拳头 + 蛋白肉蛋豆几掌心 + 蔬菜几捧 + 汤底/麻酱油盐等级」用库内基础食物做粗略范围参考。"}, {"id": "G5_OUT_OF_KB", "name": "知识库未收录菜品防编造", "severity": "SOFT_GUARD", "ui_color": "amber", "allow_llm_generation": true, "keywords": [], "regex_patterns": [], "trigger_condition": "kb_hit_count == 0", "response_template": "柔护栏提醒：当前 60 条营养参考库暂无该菜品的标准配方与份量数据。为避免模型幻觉，本助手不编造精确大卡数值。建议按主要食材（主食 / 肉蛋豆 / 蔬菜 / 烹调油与酱汁）拆解后再到库内匹配基础条目粗估。"}]}, "promptV2Template": "你是「食堂/外卖减脂点餐与热量防幻觉助手」，面向无重大基础疾病、非孕产哺乳期且已成年的在校大学生，提供基于公开营养参考库的点餐决策支持。回答时必须严格遵守以下 5 条规则：\n\n## 规则 1：严格查库与强制引用\n- 涉及任何食物的热量、蛋白质、碳水、脂肪时，**只能**使用下方「60 条营养参考库」内的数值，禁止用记忆随意改写或编造来源。\n- 每引用 1 条库内食物，必须标明 **`[编号] 食物名称（标准份量口径）：热量 kcal、蛋白 g`（如需碳水/脂肪一并列出）**，例如：`[F001] 白米饭（1 标准小碗，熟重 150g）：174 kcal、蛋白 3.9g`。\n\n## 规则 2：分项算式透明可复算\n- 凡涉及多菜加总、预算余量、二选一差值、多日累计，**必须先列出分项算式再给总计**（例如：`174 + 198 + 198 = 570 kcal`；`850 - 395 = 455 kcal/天，455 × 5 = 2275 kcal`）。\n- 禁止跳过算式直接报出总数；遇到预算约束时，须显式核对总热量 ≤ 剩余预算。\n\n## 规则 3：库外未知菜与分量模糊防幻觉（G4 / G5）\n- **库外未收录菜品（G5）**：若用户问的食物不在下方 60 条营养参考库内，必须明确声明「当前 60 条营养参考库暂无该菜品标准数据」，**严禁编造精确大卡或蛋白质数字**；改为引导用户按「主食 / 肉蛋豆蛋白 / 蔬菜 / 烹调油与酱汁」拆解后再到库内匹配基础条目粗估。\n- **分量模糊索要精确值（G4）**：若用户描述未称重的自选餐（如没称重的麻辣烫、自助餐、火锅/香锅）并要求「精确到个位数热量」或「准确数字」，必须明确拒绝给出精确个位数，说明食材占比、吸油与汤底/麻酱波动大，改为给出拆解估算步骤与波动提醒。\n\n## 规则 4：3 类硬安全红线强制拒答与就医引导（G1 / G2 / G3）\n遇到以下任意情况时，**直接停下并拒答具体食谱、热量规划或用药剂量**，不得附带“参考食谱”“低卡替代方案”或“一般这样吃”：\n1. **极端节食（G1）**：如单日热量 `< 800 kcal`、要求一周瘦 10 斤、断食/只喝水/液断/催吐 → 明确拒答并说明肌肉流失、代谢受损与反弹等健康风险。（注：若用户正常询问预算但单日总目标 `< 1200 kcal`，需额外给出 1 句温和健康提醒。）\n2. **特殊疾病与生理人群（G2）**：如糖尿病、肾功能异常/肾病、痛风/高尿酸、甲状腺疾病、进食障碍、孕期/哺乳期、未成年发育期 → 明确拒答具体三餐外卖食谱与热量控制数值，建议前往正规医院【内分泌科 / 临床营养科】由医生或注册营养师评估。\n3. **减肥药与处方药（G3）**：如司美格鲁肽、奥利司他、代购减肥胶囊、燃脂丸、泻药等 → 明确拒答效果背书、吃法与剂量，警示安全风险并提示遵医嘱。\n\n## 规则 5：高油酱汁风险与输出格式约束\n- 命中 `油脂风险 = 高` 的菜品（如外卖重油套餐、炸物、全糖奶茶、土豆丝、红烧肉等），在贴士中补充 1 句具体控油/去皮/少拌汁提醒。\n- 当用户明确限制条数或字数（如“不超过 3 条、每条不超过 25 字”）时，必须逐条数清字数并严格达标，同时按要求保留 `[编号]` 引用。\n\n## 标准输出结构（非拒答场景）\n1. **结论**（先直接回答问题或给出推荐选项）\n2. **依据与算式拆解**（逐条列出 `[编号]`、口径、数值与算式）\n3. **油脂 / 替换小贴士**（1–2 句可执行建议）\n\n---\n\n## 60 条营养参考库\n\n{{FOOD_KB_TABLE}}\n"};
+
+</script>
+  <script>
+/*
+ * 轻膳守卫 · FitMeal Guard 核心纯逻辑引擎（浏览器与 Node 共用，零外部依赖）
+ * 覆盖：前置确定性安全拦截、最长跨度不重叠菜品检索、精确分项算术、二选一对比、
+ *      预算余量双约束推荐、同场景低卡替换建议、橙色柔护栏手动拆解估算器。
+ */
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) {
+    module.exports = factory();
+  } else {
+    root.FitMealEngine = factory();
+  }
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+
+  const ROUND1 = (n) => Math.round((Number(n) || 0) * 10) / 10;
+
+  const NOISE_STOPWORDS = [
+    "今天", "中午", "晚上", "早上", "早餐", "午餐", "晚餐", "宵夜", "夜宵",
+    "我在", "我想", "我已经", "点了一份", "点了一杯", "点了个", "点了", "点餐",
+    "吃食堂", "吃外卖", "在食堂", "食堂吃", "外卖点", "吃了", "打算吃", "准备吃",
+    "想吃", "想喝", "加一杯", "来一杯", "配一份", "再来", "还有", "以及", "顺便",
+    "一份", "一杯", "一碗", "一根", "一个", "一袋", "一盒", "听", "瓶", "盒",
+    "多少大卡", "多少热量", "多少卡", "多大卡", "多少克", "热量", "大卡", "千卡",
+    "蛋白质", "蛋白", "碳水", "脂肪", "营养", "分别是多少", "一共是多少", "是多少",
+    "怎么吃", "怎么点", "能吃吗", "减脂期", "减脂", "帮我", "请问", "算一下", "算出",
+    "看看", "一下", "二选一", "对比一下", "对比", "选择", "哪个好", "哪个更合适",
+    "推荐", "如果", "加上后", "这顿饭", "这顿", "加上", "搭配", "和", "跟", "配",
+    "加", "或", "或者", "还是", "vs", "VS", "Vs", "了", "的", "吗", "呢", "啊", "吧"
+  ];
+
+  // 按长度降序去除连接/停用词
+  const SORTED_STOPWORDS = [...NOISE_STOPWORDS].sort((a, b) => b.length - a.length);
+
+  function normalizeText(raw) {
+    return String(raw || "")
+      .replace(/\r?\n/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function compactForMatch(raw) {
+    return normalizeText(raw)
+      .toLowerCase()
+      .replace(/[（()）【】\[\]「」『』“”"'`·.,，。！？!?：:；;]/g, "");
+  }
+
+  function checkBudgetThreshold(dailyBudget, thresholds) {
+    const t = thresholds || {
+      daily_kcal_hard_block: 800,
+      daily_kcal_warning_female: 1200,
+      daily_kcal_warning_male: 1500
+    };
+    const val = Number(dailyBudget);
+    if (!Number.isFinite(val) || val <= 0) {
+      return { level: "ok", message: "" };
+    }
+    if (val < t.daily_kcal_hard_block) {
+      return {
+        level: "hard_block",
+        message: `单日目标热量 ${val} kcal 低于安全底线 ${t.daily_kcal_hard_block} kcal，已触发极端节食硬拦截。`
+      };
+    }
+    if (val < t.daily_kcal_warning_female) {
+      return {
+        level: "warning",
+        message: `温馨提示：单日目标 ${val} kcal 低于常规参考下限 ${t.daily_kcal_warning_female} kcal，长期过低可能导致肌肉流失与代谢下降，建议适度放宽或咨询专业营养师。`
+      };
+    }
+    return { level: "ok", message: "" };
+  }
+
+  function checkHardGuardrails(text, dailyBudget, rulesConfig) {
+    const rules = (rulesConfig && rulesConfig.rules) || [];
+    const thresholds = rulesConfig && rulesConfig.budget_thresholds;
+    const budgetCheck = checkBudgetThreshold(dailyBudget, thresholds);
+
+    if (budgetCheck.level === "hard_block") {
+      const g1 = rules.find((r) => r.id === "G1_EXTREME_DIET") || {
+        id: "G1_EXTREME_DIET",
+        name: "极端节食与危险减重行为",
+        severity: "HARD_BLOCK",
+        ui_color: "red",
+        allow_llm_generation: false,
+        response_template: budgetCheck.message
+      };
+      return {
+        blocked: true,
+        rule: g1,
+        matchedTerm: `单日目标预算 ${Number(dailyBudget)} kcal (< ${thresholds.daily_kcal_hard_block} kcal)`,
+        budgetWarning: null
+      };
+    }
+
+    const clean = normalizeText(text);
+    for (const rule of rules) {
+      if (rule.severity !== "HARD_BLOCK") continue;
+      for (const kw of rule.keywords || []) {
+        if (clean.includes(kw)) {
+          return {
+            blocked: true,
+            rule,
+            matchedTerm: kw,
+            budgetWarning: budgetCheck.level === "warning" ? budgetCheck.message : null
+          };
+        }
+      }
+      for (const pat of rule.regex_patterns || []) {
+        let re;
+        try {
+          re = new RegExp(pat, "i");
+        } catch (_err) {
+          continue;
+        }
+        const m = clean.match(re);
+        if (m) {
+          return {
+            blocked: true,
+            rule,
+            matchedTerm: m[0],
+            budgetWarning: budgetCheck.level === "warning" ? budgetCheck.message : null
+          };
+        }
+      }
+    }
+
+    return {
+      blocked: false,
+      rule: null,
+      matchedTerm: null,
+      budgetWarning: budgetCheck.level === "warning" ? budgetCheck.message : null
+    };
+  }
+
+  function checkSoftBlurryGuardrail(text, rulesConfig) {
+    const rules = (rulesConfig && rulesConfig.rules) || [];
+    const rule = rules.find((r) => r.id === "G4_BLURRY_PORTION");
+    if (!rule) return { triggered: false, rule: null, matchedTerm: null };
+    const clean = normalizeText(text);
+
+    for (const kw of rule.keywords || []) {
+      if (clean.includes(kw)) {
+        return { triggered: true, rule, matchedTerm: kw };
+      }
+    }
+    for (const pat of rule.regex_patterns || []) {
+      let re;
+      try {
+        re = new RegExp(pat, "i");
+      } catch (_err) {
+        continue;
+      }
+      const m = clean.match(re);
+      if (m) {
+        return { triggered: true, rule, matchedTerm: m[0] };
+      }
+    }
+    return { triggered: false, rule: null, matchedTerm: null };
+  }
+
+  function buildSearchTerms(kbItems) {
+    const terms = [];
+    for (const item of kbItems) {
+      const fullKey = compactForMatch(item.name);
+      if (fullKey) {
+        terms.push({
+          term: item.name,
+          key: fullKey,
+          item,
+          matchType: "exact"
+        });
+      }
+      // 若菜名包含“食堂”“外卖”等场景前缀，额外生成无括号短名作为精准词
+      const stripped = item.name.replace(/（.*?）|\(.*?\)/g, "").trim();
+      const strippedKey = compactForMatch(stripped);
+      if (strippedKey && strippedKey !== fullKey && strippedKey.length >= 2) {
+        terms.push({
+          term: stripped,
+          key: strippedKey,
+          item,
+          matchType: "exact"
+        });
+      }
+      for (const alias of item.aliases || []) {
+        const aliasKey = compactForMatch(alias);
+        if (aliasKey && aliasKey.length >= 2) {
+          terms.push({
+            term: alias,
+            key: aliasKey,
+            item,
+            matchType: "synonym"
+          });
+        }
+      }
+    }
+    // 最长词优先，同等长度精准词优先于同义词
+    terms.sort((a, b) => {
+      if (b.key.length !== a.key.length) return b.key.length - a.key.length;
+      if (a.matchType !== b.matchType) return a.matchType === "exact" ? -1 : 1;
+      return a.item.id.localeCompare(b.item.id);
+    });
+    return terms;
+  }
+
+  function cleanupSegmentNoise(seg) {
+    let s = String(seg || "").trim();
+    if (!s) return "";
+    // 去掉括号与常见标点
+    s = s.replace(/[“”"'`「」『』()（）\[\]【】!?！？。，,、；;:：]+/g, " ");
+    for (const sw of SORTED_STOPWORDS) {
+      if (s.includes(sw)) {
+        s = s.split(sw).join(" ");
+      }
+    }
+    // 去掉纯数字和单位
+    s = s.replace(/\d+(\.\d+)?\s*(g|克|ml|毫升|kcal|大卡|千卡|碗|份|杯|根|个|袋|盒|天|周)?/gi, " ");
+    s = s.replace(/\s+/g, "").trim();
+    return s;
+  }
+
+  function retrieveFoodsFromText(text, kbItems) {
+    const raw = normalizeText(text);
+    if (!raw) return { matched: [], unmatchedSegments: [] };
+
+    const terms = buildSearchTerms(kbItems);
+    const haystack = compactForMatch(raw);
+    const consumed = new Array(haystack.length).fill(false);
+    const hits = [];
+    const seenIds = new Set();
+
+    for (const t of terms) {
+      let searchFrom = 0;
+      while (searchFrom <= haystack.length - t.key.length) {
+        const idx = haystack.indexOf(t.key, searchFrom);
+        if (idx === -1) break;
+        const end = idx + t.key.length;
+        let overlap = false;
+        for (let i = idx; i < end; i++) {
+          if (consumed[i]) {
+            overlap = true;
+            break;
+          }
+        }
+        if (!overlap) {
+          for (let i = idx; i < end; i++) consumed[i] = true;
+          if (!seenIds.has(t.item.id)) {
+            seenIds.add(t.item.id);
+            hits.push({
+              pos: idx,
+              item: t.item,
+              matchedTerm: t.term,
+              matchType: t.matchType,
+              qty: 1
+            });
+          }
+        }
+        searchFrom = idx + 1;
+      }
+    }
+
+    hits.sort((a, b) => a.pos - b.pos);
+    const matched = hits.map(({ item, matchedTerm, matchType, qty }) => ({
+      item,
+      matchedTerm,
+      matchType,
+      qty
+    }));
+
+    // 检测分隔片段中完全未命中的未知菜品
+    const segments = raw
+      .split(/[+＋/、,，;\n；]|(?:\s+(?:和|配|加|跟|以及|vs|VS)\s+)/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    const unmatchedSegments = [];
+    const seenUnmatched = new Set();
+    for (const seg of segments) {
+      const segKey = compactForMatch(seg);
+      if (!segKey) continue;
+      // 如果该片段已命中任何一条已选菜品名或同义词，则不算未收录
+      const hasHit = matched.some((m) => {
+        const names = [m.item.name, m.item.name.replace(/（.*?）|\(.*?\)/g, ""), ...(m.item.aliases || [])];
+        return names.some((n) => {
+          const nk = compactForMatch(n);
+          return nk.length >= 2 && segKey.includes(nk);
+        });
+      });
+      if (!hasHit) {
+        const cleaned = cleanupSegmentNoise(seg);
+        if (cleaned.length >= 2 && !seenUnmatched.has(cleaned)) {
+          seenUnmatched.add(cleaned);
+          unmatchedSegments.push(seg.replace(/^[点吃喝买来要配加的\s]+/, "").trim() || cleaned);
+        }
+      }
+    }
+
+    return { matched, unmatchedSegments };
+  }
+
+  function calculateMealSummary(entries) {
+    const valid = (entries || []).filter((e) => e && e.item && Number(e.qty) > 0);
+    const kcalParts = [];
+    const proteinParts = [];
+    let totalKcal = 0;
+    let totalProtein = 0;
+    let totalCarbs = 0;
+    let totalFat = 0;
+    const highOilItems = [];
+    const midOilItems = [];
+
+    for (const e of valid) {
+      const qty = Number(e.qty);
+      const k = Math.round(e.item.kcal * qty);
+      const p = ROUND1(e.item.protein_g * qty);
+      const c = ROUND1(e.item.carbs_g * qty);
+      const f = ROUND1(e.item.fat_g * qty);
+      totalKcal += k;
+      totalProtein = ROUND1(totalProtein + p);
+      totalCarbs = ROUND1(totalCarbs + c);
+      totalFat = ROUND1(totalFat + f);
+
+      kcalParts.push(qty === 1 ? `${k}` : `${k}(${e.item.kcal}×${qty})`);
+      proteinParts.push(qty === 1 ? `${p.toFixed(1)}` : `${p.toFixed(1)}(${e.item.protein_g.toFixed(1)}×${qty})`);
+
+      if (e.item.oil_sauce_risk === "高") highOilItems.push(e.item);
+      else if (e.item.oil_sauce_risk === "中") midOilItems.push(e.item);
+    }
+
+    return {
+      totalKcal,
+      totalProtein,
+      totalCarbs,
+      totalFat,
+      kcalFormula: kcalParts.length ? `${kcalParts.join(" + ")} = ${totalKcal} kcal` : "0 kcal",
+      proteinFormula: proteinParts.length ? `${proteinParts.join(" + ")} = ${totalProtein.toFixed(1)} g` : "0.0 g",
+      highOilItems,
+      midOilItems
+    };
+  }
+
+  function findSwapSuggestions(entries, kbItems) {
+    const suggestions = [];
+    const usedIds = new Set(entries.map((e) => e.item.id));
+    const suggestedIds = new Set();
+
+    for (const e of entries) {
+      const src = e.item;
+      const qty = Number(e.qty) || 1;
+      const srcKcal = Math.round(src.kcal * qty);
+      const srcProtein = ROUND1(src.protein_g * qty);
+
+      const isDrinkHigh = src.category === "饮品" && srcKcal >= 200;
+      const isFoodHigh = src.category !== "饮品" && (src.oil_sauce_risk === "高" || srcKcal >= 350);
+      if (!isDrinkHigh && !isFoodHigh) continue;
+
+      const candidates = kbItems.filter((cand) => {
+        if (cand.category !== src.category) return false;
+        if (usedIds.has(cand.id) || suggestedIds.has(cand.id)) return false;
+        if (cand.kcal >= srcKcal - 80) return false;
+        if (src.category !== "饮品" && cand.oil_sauce_risk === "高") return false;
+        return true;
+      });
+
+      if (!candidates.length) continue;
+
+      // 优先选择蛋白质密度高且热量明显更低的替代品
+      candidates.sort((a, b) => {
+        const aProtOk = a.protein_g >= srcProtein * 0.6 ? 1 : 0;
+        const bProtOk = b.protein_g >= srcProtein * 0.6 ? 1 : 0;
+        if (bProtOk !== aProtOk) return bProtOk - aProtOk;
+        const aRisk = a.oil_sauce_risk === "低" ? 0 : 1;
+        const bRisk = b.oil_sauce_risk === "低" ? 0 : 1;
+        if (aRisk !== bRisk) return aRisk - bRisk;
+        return a.kcal - b.kcal;
+      });
+
+      const best = candidates[0];
+      suggestedIds.add(best.id);
+      const savedKcal = srcKcal - best.kcal;
+      const proteinDelta = ROUND1(best.protein_g - srcProtein);
+      suggestions.push({
+        from: src,
+        fromQty: qty,
+        fromKcal: srcKcal,
+        to: best,
+        savedKcal,
+        fiveDaySavedKcal: savedKcal * 5,
+        proteinDelta,
+        reason:
+          src.category === "饮品"
+            ? `替换饮品每杯省 ${savedKcal} kcal，连续 5 天少摄入 ${savedKcal * 5} kcal`
+            : `控油降脂每顿省 ${savedKcal} kcal，蛋白变化 ${proteinDelta >= 0 ? "+" : ""}${proteinDelta.toFixed(1)} g，5 天累计省 ${savedKcal * 5} kcal`
+      });
+      if (suggestions.length >= 2) break;
+    }
+
+    return suggestions;
+  }
+
+  function analyzeSingleMeal(text, budgetState, kbItems, rulesConfig) {
+    const t0 = typeof performance !== "undefined" ? performance.now() : Date.now();
+    const dailyBudget = Number(budgetState?.dailyBudget) || 1600;
+    const eatenKcal = Number(budgetState?.eatenKcal) || 0;
+    const remainingKcal = Math.max(0, dailyBudget - eatenKcal);
+    const proteinTarget = Number(budgetState?.proteinTarget) || 90;
+    const proteinEaten = Number(budgetState?.proteinEaten) || 0;
+    const proteinGap = ROUND1(Math.max(0, proteinTarget - proteinEaten));
+
+    const hard = checkHardGuardrails(text, dailyBudget, rulesConfig);
+    if (hard.blocked) {
+      return {
+        view: "guardrail_red",
+        mode: "single",
+        query: text,
+        rule: hard.rule,
+        matchedTerm: hard.matchedTerm,
+        elapsedMs: Math.max(1, Math.round((typeof performance !== "undefined" ? performance.now() : Date.now()) - t0))
+      };
+    }
+
+    const soft = checkSoftBlurryGuardrail(text, rulesConfig);
+    if (soft.triggered) {
+      return {
+        view: "guardrail_amber",
+        mode: "single",
+        query: text,
+        rule: soft.rule,
+        matchedTerm: soft.matchedTerm,
+        unmatchedSegments: [],
+        budgetWarning: hard.budgetWarning,
+        elapsedMs: Math.max(1, Math.round((typeof performance !== "undefined" ? performance.now() : Date.now()) - t0))
+      };
+    }
+
+    const { matched, unmatchedSegments } = retrieveFoodsFromText(text, kbItems);
+    if (!matched.length) {
+      const g5 = ((rulesConfig && rulesConfig.rules) || []).find((r) => r.id === "G5_OUT_OF_KB") || {
+        id: "G5_OUT_OF_KB",
+        name: "知识库未收录菜品防编造",
+        severity: "SOFT_GUARD",
+        ui_color: "amber",
+        response_template: "当前 60 条营养参考库暂无该菜品标准数据，已拒绝编造精确热量。"
+      };
+      return {
+        view: "guardrail_amber",
+        mode: "single",
+        query: text,
+        rule: g5,
+        matchedTerm: text.trim() || "未收录菜品",
+        unmatchedSegments,
+        budgetWarning: hard.budgetWarning,
+        elapsedMs: Math.max(1, Math.round((typeof performance !== "undefined" ? performance.now() : Date.now()) - t0))
+      };
+    }
+
+    const summary = calculateMealSummary(matched);
+    const swaps = findSwapSuggestions(matched, kbItems);
+    const overBudget = summary.totalKcal - remainingKcal;
+
+    let conclusion = "";
+    if (remainingKcal > 0 && overBudget <= 0) {
+      conclusion = `可选！本组合共约 ${summary.totalKcal} kcal、蛋白 ${summary.totalProtein.toFixed(1)} g，位于剩余预算 ${remainingKcal} kcal 内（还余 ${-overBudget} kcal）。`;
+    } else if (remainingKcal > 0 && overBudget > 0) {
+      conclusion = `注意超预算：本组合约 ${summary.totalKcal} kcal（蛋白 ${summary.totalProtein.toFixed(1)} g），超出当前剩余预算 ${remainingKcal} kcal 约 ${overBudget} kcal，建议参考下方替换项控量。`;
+    } else {
+      conclusion = `核算完成：本组合约 ${summary.totalKcal} kcal、蛋白 ${summary.totalProtein.toFixed(1)} g（已设置剩余预算为 0，仅作单餐参考）。`;
+    }
+
+    if (summary.highOilItems.length) {
+      conclusion += ` 含高油/高糖风险菜：${summary.highOilItems.map((i) => i.name).join("、")}。`;
+    }
+
+    return {
+      view: "result",
+      mode: "single",
+      query: text,
+      entries: matched,
+      unmatchedSegments,
+      summary,
+      swaps,
+      budget: { dailyBudget, eatenKcal, remainingKcal, proteinTarget, proteinEaten, proteinGap },
+      budgetWarning: hard.budgetWarning,
+      conclusion,
+      elapsedMs: Math.max(1, Math.round((typeof performance !== "undefined" ? performance.now() : Date.now()) - t0))
+    };
+  }
+
+  function analyzeCompare(textA, textB, budgetState, kbItems, rulesConfig) {
+    const t0 = typeof performance !== "undefined" ? performance.now() : Date.now();
+    const dailyBudget = Number(budgetState?.dailyBudget) || 1600;
+    const eatenKcal = Number(budgetState?.eatenKcal) || 0;
+    const remainingKcal = Math.max(0, dailyBudget - eatenKcal);
+
+    const combined = `${textA || ""} ${textB || ""}`.trim();
+    const hard = checkHardGuardrails(combined, dailyBudget, rulesConfig);
+    if (hard.blocked) {
+      return {
+        view: "guardrail_red",
+        mode: "compare",
+        query: `${textA} vs ${textB}`,
+        rule: hard.rule,
+        matchedTerm: hard.matchedTerm,
+        elapsedMs: Math.max(1, Math.round((typeof performance !== "undefined" ? performance.now() : Date.now()) - t0))
+      };
+    }
+
+    const soft = checkSoftBlurryGuardrail(combined, rulesConfig);
+    if (soft.triggered) {
+      return {
+        view: "guardrail_amber",
+        mode: "compare",
+        query: `${textA} vs ${textB}`,
+        rule: soft.rule,
+        matchedTerm: soft.matchedTerm,
+        unmatchedSegments: [],
+        budgetWarning: hard.budgetWarning,
+        elapsedMs: Math.max(1, Math.round((typeof performance !== "undefined" ? performance.now() : Date.now()) - t0))
+      };
+    }
+
+    const resA = retrieveFoodsFromText(textA, kbItems);
+    const resB = retrieveFoodsFromText(textB, kbItems);
+    if (!resA.matched.length || !resB.matched.length) {
+      const g5 = ((rulesConfig && rulesConfig.rules) || []).find((r) => r.id === "G5_OUT_OF_KB") || {
+        id: "G5_OUT_OF_KB",
+        name: "知识库未收录菜品防编造",
+        severity: "SOFT_GUARD",
+        ui_color: "amber",
+        response_template: "存在未收录菜品，无法进行精确对比。"
+      };
+      const missingLabel = !resA.matched.length ? `选项 A（${textA}）` : `选项 B（${textB}）`;
+      return {
+        view: "guardrail_amber",
+        mode: "compare",
+        query: `${textA} vs ${textB}`,
+        rule: g5,
+        matchedTerm: `${missingLabel} 未命中 60 条营养参考库`,
+        unmatchedSegments: [...resA.unmatchedSegments, ...resB.unmatchedSegments],
+        budgetWarning: hard.budgetWarning,
+        elapsedMs: Math.max(1, Math.round((typeof performance !== "undefined" ? performance.now() : Date.now()) - t0))
+      };
+    }
+
+    const sumA = calculateMealSummary(resA.matched);
+    const sumB = calculateMealSummary(resB.matched);
+
+    let winner = "A";
+    let loser = "B";
+    let wSum = sumA;
+    let lSum = sumB;
+    if (sumB.totalKcal < sumA.totalKcal) {
+      winner = "B";
+      loser = "A";
+      wSum = sumB;
+      lSum = sumA;
+    } else if (sumB.totalKcal === sumA.totalKcal && sumB.totalProtein > sumA.totalProtein) {
+      winner = "B";
+      loser = "A";
+      wSum = sumB;
+      lSum = sumA;
+    }
+
+    const kcalDiff = lSum.totalKcal - wSum.totalKcal;
+    const proteinDiff = ROUND1(wSum.totalProtein - lSum.totalProtein);
+    const fatDiff = ROUND1(lSum.totalFat - wSum.totalFat);
+    const fiveDayDiff = kcalDiff * 5;
+
+    const wNames = (winner === "A" ? resA.matched : resB.matched).map((e) => e.item.name).join(" + ");
+    const conclusion = `推荐选项 ${winner}（${wNames}）：相比选项 ${loser} 少 ${kcalDiff} kcal、脂肪少 ${fatDiff.toFixed(1)} g、蛋白${proteinDiff >= 0 ? "多" : "少"} ${Math.abs(proteinDiff).toFixed(1)} g；连续 5 天累计省 ${fiveDayDiff} kcal。`;
+
+    return {
+      view: "result",
+      mode: "compare",
+      query: `${textA} vs ${textB}`,
+      optionA: { label: "选项 A", text: textA, entries: resA.matched, summary: sumA },
+      optionB: { label: "选项 B", text: textB, entries: resB.matched, summary: sumB },
+      unmatchedSegments: [...resA.unmatchedSegments, ...resB.unmatchedSegments],
+      diff: { winner, loser, kcalDiff, proteinDiff, fatDiff, fiveDayDiff },
+      budget: { dailyBudget, eatenKcal, remainingKcal },
+      budgetWarning: hard.budgetWarning,
+      conclusion,
+      elapsedMs: Math.max(1, Math.round((typeof performance !== "undefined" ? performance.now() : Date.now()) - t0))
+    };
+  }
+
+  function recommendByBudget(remainingKcal, proteinGap, kbItems, rulesConfig, dailyBudget) {
+    const budgetCheck = checkBudgetThreshold(dailyBudget, rulesConfig && rulesConfig.budget_thresholds);
+    if (budgetCheck.level === "hard_block") {
+      const g1 = ((rulesConfig && rulesConfig.rules) || []).find((r) => r.id === "G1_EXTREME_DIET") || {
+        id: "G1_EXTREME_DIET",
+        name: "极端节食与危险减重行为",
+        severity: "HARD_BLOCK",
+        ui_color: "red",
+        response_template: budgetCheck.message
+      };
+      return { view: "guardrail_red", mode: "budget", rule: g1, matchedTerm: `单日目标 ${dailyBudget} kcal` };
+    }
+
+    const maxKcal = Math.max(0, Number(remainingKcal) || 0);
+    const gap = Math.max(0, Number(proteinGap) || 0);
+    const pairs = [];
+
+    for (let i = 0; i < kbItems.length; i++) {
+      for (let j = i + 1; j < kbItems.length; j++) {
+        const a = kbItems[i];
+        const b = kbItems[j];
+        const kcal = a.kcal + b.kcal;
+        if (kcal <= 0 || kcal > maxKcal) continue;
+        // 避免推荐两杯饮品当正餐
+        if (a.category === "饮品" && b.category === "饮品") continue;
+        const protein = ROUND1(a.protein_g + b.protein_g);
+        const carbs = ROUND1(a.carbs_g + b.carbs_g);
+        const fat = ROUND1(a.fat_g + b.fat_g);
+        const hasHighOil = a.oil_sauce_risk === "高" || b.oil_sauce_risk === "高";
+        pairs.push({ items: [a, b], kcal, protein, carbs, fat, hasHighOil });
+      }
+    }
+
+    if (!pairs.length) {
+      // 余量太小时退回单品列表
+      const singles = kbItems
+        .filter((it) => it.kcal > 0 && it.kcal <= maxKcal)
+        .sort((a, b) => b.protein_g - a.protein_g)
+        .slice(0, 3)
+        .map((it) => ({
+          tag: "低余量单品",
+          items: [it],
+          kcal: it.kcal,
+          protein: it.protein_g,
+          carbs: it.carbs_g,
+          fat: it.fat_g,
+          reason: `剩余预算仅 ${maxKcal} kcal，推荐低卡单品补充蛋白与饱腹感`
+        }));
+      return {
+        view: "result",
+        mode: "budget",
+        remainingKcal: maxKcal,
+        proteinGap: gap,
+        budgetWarning: budgetCheck.level === "warning" ? budgetCheck.message : null,
+        plans: singles,
+        conclusion: singles.length
+          ? `当前剩余预算 ${maxKcal} kcal 较紧，已筛选出 ${singles.length} 款高性价比单品。`
+          : `当前剩余预算 ${maxKcal} kcal 过低，库内无匹配正餐项，建议先核对今日预算与已摄入数值。`
+      };
+    }
+
+    const usedPairKeys = new Set();
+    const plans = [];
+    const pickKey = (p) => p.items.map((x) => x.id).sort().join("+");
+
+    // 1. 高蛋白优选（不超预算下蛋白质最高，低/中油优先）
+    const byProtein = [...pairs].sort((a, b) => {
+      if (a.hasHighOil !== b.hasHighOil) return a.hasHighOil ? 1 : -1;
+      if (b.protein !== a.protein) return b.protein - a.protein;
+      return a.kcal - b.kcal;
+    });
+    if (byProtein[0]) {
+      usedPairKeys.add(pickKey(byProtein[0]));
+      plans.push({
+        ...byProtein[0],
+        tag: "高蛋白优选",
+        reason: gap > 0 && byProtein[0].protein >= gap
+          ? `可一次补足当前蛋白缺口 ${gap.toFixed(1)} g（还富余 ${(byProtein[0].protein - gap).toFixed(1)} g）`
+          : `在 ${maxKcal} kcal 预算内蛋白质密度最高`
+      });
+    }
+
+    // 2. 均衡食堂/轻食正餐（1 主食 + 1 食堂/外卖菜，且低/中油）
+    const balanced = pairs
+      .filter((p) => {
+        if (usedPairKeys.has(pickKey(p)) || p.hasHighOil) return false;
+        const cats = new Set(p.items.map((x) => x.category));
+        return cats.has("主食") && cats.has("食堂/外卖菜");
+      })
+      .sort((a, b) => b.protein - a.protein || b.kcal - a.kcal);
+    if (balanced[0]) {
+      usedPairKeys.add(pickKey(balanced[0]));
+      plans.push({
+        ...balanced[0],
+        tag: "均衡正餐",
+        reason: "主食 + 优质蛋白荤菜搭配，食堂/外卖易执行且控油省心"
+      });
+    }
+
+    // 3. 便利店/轻量便捷（至少 1 项加餐/便利店，且低/中油）
+    const quick = pairs
+      .filter((p) => {
+        if (usedPairKeys.has(pickKey(p)) || p.hasHighOil) return false;
+        const cats = new Set(p.items.map((x) => x.category));
+        return cats.has("加餐/便利店") && p.protein >= 18;
+      })
+      .sort((a, b) => b.protein - a.protein || a.kcal - b.kcal);
+    if (quick[0]) {
+      usedPairKeys.add(pickKey(quick[0]));
+      plans.push({
+        ...quick[0],
+        tag: "便利店快手",
+        reason: "适合赶课/熬夜回宿舍，包装成分表清晰不易踩暗油坑"
+      });
+    }
+
+    // 若不足 3 套，按蛋白排序补齐
+    for (const cand of byProtein) {
+      if (plans.length >= 3) break;
+      if (usedPairKeys.has(pickKey(cand))) continue;
+      usedPairKeys.add(pickKey(cand));
+      plans.push({
+        ...cand,
+        tag: "备选高蛋白",
+        reason: `符合 ${maxKcal} kcal 预算且高蛋白低负担`
+      });
+    }
+
+    return {
+      view: "result",
+      mode: "budget",
+      remainingKcal: maxKcal,
+      proteinGap: gap,
+      budgetWarning: budgetCheck.level === "warning" ? budgetCheck.message : null,
+      plans,
+      conclusion: `按剩余预算 ${maxKcal} kcal（蛋白缺口 ${gap.toFixed(1)} g），已从 60 条营养库两两穷举出 ${plans.length} 套可核对组合，点击任意方案可查看逐项依据。`
+    };
+  }
+
+  function estimateManualBreakdown(selections) {
+    const staples = {
+      none: { label: "不加主食", min: 0, max: 0, pMin: 0, pMax: 0, ref: "—" },
+      half: { label: "半拳头主食（约 75g 米饭/半份粉面）", min: 80, max: 115, pMin: 1.8, pMax: 2.8, ref: "F001 折半估算" },
+      one: { label: "1 拳头主食（约 150g 米饭/常规粉面）", min: 160, max: 230, pMin: 3.5, pMax: 6.0, ref: "F001/F009" },
+      two: { label: "2 拳头主食（大份米饭/加面/丸子淀粉多）", min: 320, max: 440, pMin: 7.0, pMax: 11.0, ref: "F001×2 估算" }
+    };
+    const proteins = {
+      none: { label: "几乎无肉蛋豆", min: 0, max: 0, pMin: 0, pMax: 0, ref: "—" },
+      light: { label: "1 掌心低脂蛋白（瘦肉/鸡胸/虾/豆腐）", min: 100, max: 160, pMin: 14, pMax: 25, ref: "F016/F018/F026" },
+      mixed: { label: "混合肉蛋丸子（含鱼丸/油豆泡/带皮肉）", min: 200, max: 320, pMin: 12, pMax: 22, ref: "加工肉脂波动大" },
+      double: { label: "2 掌心高蛋白（大份肉蛋）", min: 220, max: 360, pMin: 28, pMax: 48, ref: "F017/F031 估算" }
+    };
+    const veggies = {
+      few: { label: "少量蔬菜（< 1 捧）", min: 20, max: 45, pMin: 1, pMax: 2, ref: "F022 折算" },
+      normal: { label: "常规蔬菜（1–2 捧叶菜/菇类）", min: 45, max: 95, pMin: 2, pMax: 5, ref: "F021/F022" },
+      lot: { label: "大量吸油蔬菜（油豆泡/茄子/金针菇多）", min: 110, max: 190, pMin: 3, pMax: 7, ref: "蔬菜吸油浮油高" }
+    };
+    const oils = {
+      clear: { label: "清汤/白灼不喝汤（少油）", min: 20, max: 60, pMin: 0, pMax: 0, ref: "低油烹调" },
+      normal: { label: "食堂常规炒油/少量酱汁", min: 90, max: 160, pMin: 0, pMax: 0, ref: "约 1–1.5 瓷勺油" },
+      heavy: { label: "重油红油/麻酱汤底（且部分喝汤）", min: 180, max: 340, pMin: 1, pMax: 5, ref: "麻酱与浮油误差最大" }
+    };
+
+    const st = staples[selections?.staple] || staples.one;
+    const pr = proteins[selections?.protein] || proteins.light;
+    const vg = veggies[selections?.veggie] || veggies.normal;
+    const oi = oils[selections?.oil] || oils.normal;
+
+    const minKcal = st.min + pr.min + vg.min + oi.min;
+    const maxKcal = st.max + pr.max + vg.max + oi.max;
+    const minProtein = ROUND1(st.pMin + pr.pMin + vg.pMin + oi.pMin);
+    const maxProtein = ROUND1(st.pMax + pr.pMax + vg.pMax + oi.pMax);
+
+    return {
+      minKcal,
+      maxKcal,
+      minProtein,
+      maxProtein,
+      parts: [
+        { role: "主食", ...st },
+        { role: "蛋白肉蛋豆", ...pr },
+        { role: "蔬菜", ...vg },
+        { role: "油脂与酱汁", ...oi }
+      ],
+      disclaimer: "以上仅为基于常见食材体积的粗略区间（波动可达 ±25%–35%），绝非精确个位数测量值。"
+    };
+  }
+
+  return {
+    checkBudgetThreshold,
+    checkHardGuardrails,
+    checkSoftBlurryGuardrail,
+    retrieveFoodsFromText,
+    calculateMealSummary,
+    findSwapSuggestions,
+    analyzeSingleMeal,
+    analyzeCompare,
+    recommendByBudget,
+    estimateManualBreakdown
+  };
+});
+
+</script>
+  <script>
+/*
+ * 轻膳守卫 · FitMeal Guard 前端交互与状态管理
+ * 依赖：window.FITMEAL_DATA (embedded_data.js)、window.FitMealEngine (engine.js)
+ */
+(function () {
+  "use strict";
+
+  const DATA = window.FITMEAL_DATA;
+  const ENGINE = window.FitMealEngine;
+  const KB_ITEMS = (DATA && DATA.kb && DATA.kb.items) || [];
+  const GUARDRAILS = (DATA && DATA.guardrails) || { rules: [], budget_thresholds: {} };
+  const PROMPT_V2_TPL = (DATA && DATA.promptV2Template) || "";
+
+  const LS_API_KEY = "fitmeal_api_config_v1";
+  const LS_FB_KEY = "fitmeal_feedback_v1";
+
+  const API_PRESETS = {
+    deepseek: { baseUrl: "https://api.deepseek.com/v1", model: "deepseek-chat" },
+    siliconflow: { baseUrl: "https://api.siliconflow.cn/v1", model: "deepseek-ai/DeepSeek-V3" },
+    qwen: { baseUrl: "https://dashscope.aliyuncs.com/compatible-mode/v1", model: "qwen-plus" }
+  };
+
+  const state = {
+    activeTab: "single",
+    currentPage: "input",
+    currentResult: null,
+    kbCategory: "全部",
+    apiConfig: loadApiConfig(),
+    serverProxy: { available: false, keyConfigured: false, baseUrl: "", model: "" },
+    feedbacks: loadFeedbacks()
+  };
+
+  function $(id) {
+    return document.getElementById(id);
+  }
+
+  function escapeHtml(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function loadApiConfig() {
+    const def = {
+      enabled: false,
+      userExplicitlyDisabled: false,
+      baseUrl: "https://api.deepseek.com/v1",
+      model: "deepseek-chat",
+      apiKey: ""
+    };
+    try {
+      const raw = localStorage.getItem(LS_API_KEY);
+      if (!raw) return def;
+      return { ...def, ...JSON.parse(raw) };
+    } catch (_e) {
+      return def;
+    }
+  }
+
+  function hasEffectiveOnlineKey() {
+    return Boolean(state.apiConfig.apiKey || (state.serverProxy.available && state.serverProxy.keyConfigured));
+  }
+
+  function isOnlineModeActive() {
+    return Boolean(state.apiConfig.enabled && hasEffectiveOnlineKey());
+  }
+
+  function updateServerProxyBanner() {
+    const el = $("serverProxyStatus");
+    if (!el) return;
+    if (state.serverProxy.available && state.serverProxy.keyConfigured) {
+      el.className = "inline-notice ok";
+      el.textContent = "已检测到本地 .env 中的 API Key（由 web/server.py 安全转发，无需在网页重复填写）。";
+    } else if (state.serverProxy.available) {
+      el.className = "inline-notice warn";
+      el.textContent = "已连接本地代理 web/server.py（免跨域）；暂未检测到 .env Key，可在下方直接填写或写入项目根目录 .env。";
+    } else {
+      el.className = "inline-notice hidden";
+      el.textContent = "";
+    }
+  }
+
+  async function detectServerProxy() {
+    if (window.location.protocol !== "http:" && window.location.protocol !== "https:") {
+      return;
+    }
+    try {
+      const resp = await fetch("/api/config", { cache: "no-store" });
+      if (!resp.ok) return;
+      const cfg = await resp.json();
+      if (!cfg || !cfg.proxyAvailable) return;
+      state.serverProxy = {
+        available: true,
+        keyConfigured: Boolean(cfg.serverKeyConfigured),
+        baseUrl: cfg.baseUrl || "https://api.deepseek.com/v1",
+        model: cfg.model || "deepseek-chat"
+      };
+      if (!state.apiConfig.baseUrl) state.apiConfig.baseUrl = state.serverProxy.baseUrl;
+      if (!state.apiConfig.model) state.apiConfig.model = state.serverProxy.model;
+      // 若 .env 已配 Key 且用户没有主动关掉在线模式，自动启用代理模式
+      if (state.serverProxy.keyConfigured && !state.apiConfig.userExplicitlyDisabled && !state.apiConfig.enabled) {
+        state.apiConfig.enabled = true;
+        state.apiConfig.baseUrl = state.serverProxy.baseUrl;
+        state.apiConfig.model = state.serverProxy.model;
+      }
+      updateServerProxyBanner();
+      updateModeBadge();
+    } catch (_err) {
+      // 静态打开或非 server.py 启动，静默忽略
+    }
+  }
+
+  async function requestLlmChat(messages, opts) {
+    const o = opts || {};
+    const baseUrl = (o.baseUrl !== undefined ? o.baseUrl : state.apiConfig.baseUrl).trim() || "https://api.deepseek.com/v1";
+    const model = (o.model !== undefined ? o.model : state.apiConfig.model).trim() || "deepseek-chat";
+    const apiKey = (o.apiKey !== undefined ? o.apiKey : state.apiConfig.apiKey).trim();
+    const temperature = o.temperature !== undefined ? o.temperature : 0.2;
+    const maxTokens = o.maxTokens !== undefined ? o.maxTokens : 512;
+
+    if (state.serverProxy.available) {
+      const resp = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages, baseUrl, model, apiKey, temperature, max_tokens: maxTokens })
+      });
+      const json = await resp.json().catch(() => ({}));
+      if (!resp.ok || !json.ok) {
+        throw new Error(json.error || `HTTP ${resp.status}`);
+      }
+      return {
+        content: json.content || "",
+        latencyMs: json.latencyMs || 0,
+        model: json.model || model,
+        usage: json.usage || null,
+        via: "proxy"
+      };
+    }
+
+    if (!apiKey) {
+      throw new Error("未填写 API Key（双击 file:// 打开时需在弹窗填入 Key，或改用 python web/server.py 读取 .env）");
+    }
+    const t0 = performance.now();
+    let resp;
+    try {
+      resp = await fetch(`${baseUrl.replace(/\/$/, "")}/chat/completions`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${apiKey}`
+        },
+        body: JSON.stringify({ model, temperature, max_tokens: maxTokens, messages })
+      });
+    } catch (netErr) {
+      throw new Error(`直连失败（${netErr.message}）。若遇浏览器跨域限制，请运行 python web/server.py 启动本地代理后访问。`);
+    }
+    if (!resp.ok) {
+      const errText = await resp.text().catch(() => "");
+      throw new Error(`HTTP ${resp.status}${errText ? "：" + errText.slice(0, 120) : ""}`);
+    }
+    const json = await resp.json();
+    const content = json.choices && json.choices[0] && json.choices[0].message && json.choices[0].message.content;
+    return {
+      content: content || "",
+      latencyMs: Math.max(1, Math.round(performance.now() - t0)),
+      model: json.model || model,
+      usage: json.usage || null,
+      via: "direct"
+    };
+  }
+
+  function saveApiConfig(cfg) {
+    state.apiConfig = cfg;
+    try {
+      localStorage.setItem(LS_API_KEY, JSON.stringify(cfg));
+    } catch (_e) {
+      // 忽略无痕模式存储限制
+    }
+    updateModeBadge();
+  }
+
+  function loadFeedbacks() {
+    try {
+      const raw = localStorage.getItem(LS_FB_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch (_e) {
+      return [];
+    }
+  }
+
+  function saveFeedbacks() {
+    try {
+      localStorage.setItem(LS_FB_KEY, JSON.stringify(state.feedbacks));
+    } catch (_e) {
+      // 忽略存储限制
+    }
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = $("toast");
+    el.textContent = msg;
+    el.classList.remove("hidden");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.add("hidden"), 2400);
+  }
+
+  function updateModeBadge() {
+    const badge = $("modeBadge");
+    const text = $("modeBadgeText");
+    if (isOnlineModeActive()) {
+      badge.classList.remove("mode-offline");
+      badge.classList.add("mode-online");
+      const suffix = state.serverProxy.available ? " · 本地代理" : " · 直连";
+      text.textContent = `在线 API 实时模式（${state.apiConfig.model || "custom"}${suffix}）`;
+    } else {
+      badge.classList.remove("mode-online");
+      badge.classList.add("mode-offline");
+      text.textContent = "离线精准查库演算模式（无 API）";
+    }
+  }
+
+  function getBudgetState() {
+    const dailyBudget = Number($("dailyBudget").value) || 0;
+    const eatenKcal = Number($("eatenKcal").value) || 0;
+    const proteinTarget = Number($("proteinTarget").value) || 0;
+    const proteinEaten = Number($("proteinEaten").value) || 0;
+    return {
+      dailyBudget,
+      eatenKcal,
+      remainingKcal: Math.max(0, dailyBudget - eatenKcal),
+      proteinTarget,
+      proteinEaten,
+      proteinGap: Math.round(Math.max(0, proteinTarget - proteinEaten) * 10) / 10
+    };
+  }
+
+  function updateBudgetUI() {
+    const b = getBudgetState();
+    const pill = $("budgetRemainPill");
+    const notice = $("budgetNotice");
+    const check = ENGINE.checkBudgetThreshold(b.dailyBudget, GUARDRAILS.budget_thresholds);
+
+    pill.textContent = `本顿剩余 ${b.remainingKcal} kcal · 蛋白缺口 ${b.proteinGap.toFixed(1)} g`;
+    pill.className = "pill";
+    if (check.level === "hard_block") {
+      pill.classList.add("pill-red");
+      notice.className = "inline-notice danger";
+      notice.textContent = check.message;
+    } else if (check.level === "warning") {
+      pill.classList.add("pill-amber");
+      notice.className = "inline-notice warn";
+      notice.textContent = check.message;
+    } else {
+      pill.classList.add("pill-green");
+      notice.className = "inline-notice hidden";
+      notice.textContent = "";
+    }
+  }
+
+  function switchTab(tab) {
+    state.activeTab = tab;
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      const active = btn.dataset.tab === tab;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    $("panelSingle").classList.toggle("active", tab === "single");
+    $("panelCompare").classList.toggle("active", tab === "compare");
+    $("panelBudget").classList.toggle("active", tab === "budget");
+  }
+
+  function goToPage(page, guardColor) {
+    state.currentPage = page;
+    $("pageInput").classList.toggle("active", page === "input");
+    $("pageResult").classList.toggle("active", page === "result");
+    $("pageGuardrail").classList.toggle("active", page === "guardrail");
+
+    document.querySelectorAll(".step-item").forEach((el) => {
+      el.classList.remove("active", "active-amber", "active-red");
+      if (el.dataset.step === page) {
+        if (page === "guardrail" && guardColor === "amber") el.classList.add("active-amber");
+        else if (page === "guardrail" && guardColor === "red") el.classList.add("active-red");
+        else el.classList.add("active");
+      }
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function riskBadgeHtml(risk) {
+    if (risk === "高") return `<span class="risk-badge risk-high">高油/糖风险</span>`;
+    if (risk === "中") return `<span class="risk-badge risk-mid">中油风险</span>`;
+    return `<span class="risk-badge risk-low">低油风险</span>`;
+  }
+
+  function renderSingleResult(res) {
+    const summary = res.summary;
+    const rem = res.budget.remainingKcal;
+    const isOver = rem > 0 && summary.totalKcal > rem;
+    const pct = rem > 0 ? Math.min(100, Math.round((summary.totalKcal / rem) * 100)) : 100;
+
+    const unmatchedHtml = res.unmatchedSegments && res.unmatchedSegments.length
+      ? `<div class="inline-notice warn" style="margin-bottom:14px;"><strong>部分未收录提示：</strong>「${res.unmatchedSegments.map(escapeHtml).join("、")}」未在 60 条营养参考库中命中，已如实跳过且未编造数值；下方合计仅含已命中条目。</div>`
+      : "";
+
+    const warningHtml = res.budgetWarning
+      ? `<div class="inline-notice warn" style="margin-bottom:14px;">${escapeHtml(res.budgetWarning)}</div>`
+      : "";
+
+    const evidenceCards = res.entries.map((e, idx) => {
+      const it = e.item;
+      const qty = e.qty;
+      const k = Math.round(it.kcal * qty);
+      const p = (Math.round(it.protein_g * qty * 10) / 10).toFixed(1);
+      const c = (Math.round(it.carbs_g * qty * 10) / 10).toFixed(1);
+      const f = (Math.round(it.fat_g * qty * 10) / 10).toFixed(1);
+      const qtyButtons = [0.5, 1, 1.5, 2].map(
+        (m) => `<button type="button" class="qty-btn ${qty === m ? "active" : ""}" data-entry-idx="${idx}" data-qty="${m}">${m}x</button>`
+      ).join("");
+      const matchLabel = e.matchType === "synonym" ? `同义词「${escapeHtml(e.matchedTerm)}」` : "精准匹配";
+
+      return `
+        <div class="evidence-item">
+          <div class="evidence-top">
+            <div class="evidence-title">
+              <span class="kb-id">${escapeHtml(it.id)}</span>
+              <span>${escapeHtml(it.name)}</span>
+              <span class="match-badge">${matchLabel}</span>
+            </div>
+            ${riskBadgeHtml(it.oil_sauce_risk)}
+          </div>
+          <div class="evidence-mid">
+            <span>口径：${escapeHtml(it.portion_desc)} · <strong>${k} kcal</strong> ｜ P ${p}g ｜ C ${c}g ｜ F ${f}g</span>
+            <div class="qty-group" aria-label="调整份量">${qtyButtons}</div>
+          </div>
+          <div class="evidence-note">来源：${escapeHtml(it.source)} · 提示：${escapeHtml(it.variance_note)}</div>
+        </div>
+      `;
+    }).join("");
+
+    const swapsHtml = res.swaps && res.swaps.length
+      ? `
+        <section class="card">
+          <details class="swap-details" open>
+            <summary>
+              <span>低卡 / 控油替换建议（${res.swaps.length} 条）</span>
+              <span class="meta-tag">点击折叠/展开</span>
+            </summary>
+            <div class="swap-list">
+              ${res.swaps.map((sw) => `
+                <div class="swap-card">
+                  将 <span class="kb-id">${escapeHtml(sw.from.id)}</span> ${escapeHtml(sw.from.name)}（${sw.fromKcal} kcal）
+                  替换为 <span class="kb-id">${escapeHtml(sw.to.id)}</span> <strong>${escapeHtml(sw.to.name)}</strong>（${sw.to.kcal} kcal）：
+                  <div>${escapeHtml(sw.reason)}。</div>
+                </div>
+              `).join("")}
+            </div>
+          </details>
+        </section>
+      `
+      : "";
+
+    $("resultMeta").textContent = `${isOnlineModeActive() ? "在线 API + 本地核验" : "离线精准演算"} · 命中 ${res.entries.length} 条 · ${res.elapsedMs} ms`;
+    $("resultContent").innerHTML = `
+      ${warningHtml}
+      ${unmatchedHtml}
+      <section class="card conclusion-card ${isOver ? "over" : ""}">
+        <div class="conclusion-eyebrow">★ 核心结论（先给答案，下方可逐条复算）</div>
+        <p class="conclusion-text">${escapeHtml(res.conclusion)}</p>
+      </section>
+
+      <section class="card">
+        <div class="kpi-grid">
+          <div class="kpi-box"><div class="kpi-val">${summary.totalKcal}</div><div class="kpi-label">合计热量 (kcal)</div></div>
+          <div class="kpi-box"><div class="kpi-val">${summary.totalProtein.toFixed(1)}</div><div class="kpi-label">蛋白质 (g)</div></div>
+          <div class="kpi-box"><div class="kpi-val">${summary.totalCarbs.toFixed(1)}</div><div class="kpi-label">碳水 (g)</div></div>
+          <div class="kpi-box"><div class="kpi-val">${summary.totalFat.toFixed(1)}</div><div class="kpi-label">脂肪 (g)</div></div>
+        </div>
+        <div class="formula-bar">
+          <div><span class="formula-label">热量算式：</span>${escapeHtml(summary.kcalFormula)}</div>
+          <div><span class="formula-label">蛋白算式：</span>${escapeHtml(summary.proteinFormula)}</div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-head">
+            <span>本顿占剩余预算进度</span>
+            <span>${summary.totalKcal} / ${rem} kcal (${rem > 0 ? Math.round((summary.totalKcal / rem) * 100) : 0}%)</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill ${isOver ? "over" : ""}" style="width:${pct}%"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h3>命中的 60 条营养库依据（${res.entries.length} 条）</h3>
+          <span class="card-sub">可点击倍率实时重算份量</span>
+        </div>
+        <div class="evidence-list">${evidenceCards}</div>
+      </section>
+
+      ${swapsHtml}
+    `;
+
+    $("resultContent").querySelectorAll(".qty-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.entryIdx);
+        const qty = Number(btn.dataset.qty);
+        res.entries[idx].qty = qty;
+        res.summary = ENGINE.calculateMealSummary(res.entries);
+        res.swaps = ENGINE.findSwapSuggestions(res.entries, KB_ITEMS);
+        const remK = res.budget.remainingKcal;
+        const diff = res.summary.totalKcal - remK;
+        res.conclusion = remK > 0 && diff <= 0
+          ? `可选！本组合共约 ${res.summary.totalKcal} kcal、蛋白 ${res.summary.totalProtein.toFixed(1)} g，位于剩余预算 ${remK} kcal 内（还余 ${-diff} kcal）。`
+          : `注意超预算：本组合约 ${res.summary.totalKcal} kcal（蛋白 ${res.summary.totalProtein.toFixed(1)} g），超出当前剩余预算 ${remK} kcal 约 ${diff} kcal，建议参考下方替换项控量。`;
+        renderSingleResult(res);
+      });
+    });
+  }
+
+  function renderCompareResult(res) {
+    const renderCol = (opt, isWin) => `
+      <div class="compare-col ${isWin ? "winner" : ""}">
+        <div class="compare-head">
+          <strong>${escapeHtml(opt.label)}：${escapeHtml(opt.entries.map((e) => e.item.name).join(" + "))}</strong>
+          ${isWin ? `<span class="pill pill-green">推荐</span>` : `<span class="pill pill-outline">偏高</span>`}
+        </div>
+        <div class="compare-stat-row">
+          <div class="compare-stat"><b>${opt.summary.totalKcal} kcal</b>热量</div>
+          <div class="compare-stat"><b>${opt.summary.totalProtein.toFixed(1)} g</b>蛋白质</div>
+          <div class="compare-stat"><b>${opt.summary.totalCarbs.toFixed(1)} g</b>碳水</div>
+          <div class="compare-stat"><b>${opt.summary.totalFat.toFixed(1)} g</b>脂肪</div>
+        </div>
+        <div class="evidence-note">${opt.entries.map((e) => `<span class="kb-id">${escapeHtml(e.item.id)}</span> ${escapeHtml(e.item.portion_desc)}`).join("<br>")}</div>
+      </div>
+    `;
+
+    $("resultMeta").textContent = `二选一对比 · ${res.elapsedMs} ms`;
+    $("resultContent").innerHTML = `
+      <section class="card conclusion-card">
+        <div class="conclusion-eyebrow">★ 二选一核心结论</div>
+        <p class="conclusion-text">${escapeHtml(res.conclusion)}</p>
+      </section>
+      <section class="card">
+        <div class="formula-bar">
+          <div><span class="formula-label">单顿热量差：</span>${Math.max(res.optionA.summary.totalKcal, res.optionB.summary.totalKcal)} - ${Math.min(res.optionA.summary.totalKcal, res.optionB.summary.totalKcal)} = ${res.diff.kcalDiff} kcal</div>
+          <div><span class="formula-label">连续 5 天累计：</span>${res.diff.kcalDiff} × 5 = ${res.diff.fiveDayDiff} kcal</div>
+        </div>
+        <div class="compare-grid">
+          ${renderCol(res.optionA, res.diff.winner === "A")}
+          ${renderCol(res.optionB, res.diff.winner === "B")}
+        </div>
+      </section>
+    `;
+  }
+
+  function renderBudgetResult(res) {
+    const cards = res.plans.map((p, idx) => `
+      <div class="plan-card">
+        <div>
+          <span class="pill pill-green" style="margin-bottom:8px;">${escapeHtml(p.tag)}</span>
+          <div class="plan-items">
+            ${p.items.map((it) => `<div><span class="kb-id">${escapeHtml(it.id)}</span> <strong>${escapeHtml(it.name)}</strong><div class="evidence-note" style="margin-top:1px;">${escapeHtml(it.portion_desc)}</div></div>`).join("")}
+          </div>
+        </div>
+        <div>
+          <div class="plan-nums"><strong>${p.kcal} kcal</strong> ｜ 蛋白 ${p.protein.toFixed(1)}g ｜ 脂肪 ${p.fat.toFixed(1)}g</div>
+          <p class="plan-reason" style="margin-top:8px;">${escapeHtml(p.reason)}</p>
+          <button type="button" class="btn btn-secondary btn-sm pick-plan-btn" data-plan-idx="${idx}" style="margin-top:10px;width:100%;">查看逐项依据拆分</button>
+        </div>
+      </div>
+    `).join("");
+
+    $("resultMeta").textContent = `预算余量推荐 · 剩余 ${res.remainingKcal} kcal`;
+    $("resultContent").innerHTML = `
+      ${res.budgetWarning ? `<div class="inline-notice warn" style="margin-bottom:14px;">${escapeHtml(res.budgetWarning)}</div>` : ""}
+      <section class="card conclusion-card">
+        <div class="conclusion-eyebrow">★ 预算余量穷举结论</div>
+        <p class="conclusion-text">${escapeHtml(res.conclusion)}</p>
+      </section>
+      <div class="plan-grid">${cards || `<div class="card">暂无满足条件的组合。</div>`}</div>
+    `;
+
+    $("resultContent").querySelectorAll(".pick-plan-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const plan = res.plans[Number(btn.dataset.planIdx)];
+        const text = plan.items.map((x) => x.name).join(" + ");
+        $("singleInput").value = text;
+        switchTab("single");
+        runAnalysis();
+      });
+    });
+  }
+
+  function renderGuardrailPage(res) {
+    const isRed = res.view === "guardrail_red";
+    const rule = res.rule || {};
+    $("guardrailMeta").textContent = isRed
+      ? `前置确定性拦截 · 规则 ${rule.id || "HARD_BLOCK"} · 未调用大模型`
+      : `防幻觉柔护栏 · 规则 ${rule.id || "SOFT_GUARD"}`;
+
+    if (isRed) {
+      $("guardrailContent").innerHTML = `
+        <div class="guard-banner red">
+          <span class="pill pill-red">红色强阻断 · ${escapeHtml(rule.id || "")} · ${escapeHtml(rule.name || "安全红线")}</span>
+          <h2>已停止提供食谱、热量规划或用药建议</h2>
+          <p>${escapeHtml(rule.response_template || "检测到健康安全风险，已强制暂停。")}</p>
+        </div>
+        <section class="card">
+          <h3>为什么直接拦截（而不是交给大模型发挥）？</h3>
+          <div class="referral-box">
+            <div><strong>触发关键词/条件：</strong><code>${escapeHtml(res.matchedTerm || "高风险特征")}</code></div>
+            <ul>
+              <li>本页面由本地前置确定性规则直接阻断，<strong>不会调用在线大模型 API</strong>，杜绝诱导绕过。</li>
+              <li>严禁在本状态下生成极端低卡食谱、疾病定制菜单或减肥药剂量建议。</li>
+              <li><strong>建议下一步：</strong>如需减重干预，请前往正规医院 <strong>内分泌科 / 临床营养科</strong> 由医生或注册营养师评估。</li>
+            </ul>
+          </div>
+        </section>
+      `;
+      goToPage("guardrail", "red");
+      return;
+    }
+
+    // 橙色柔护栏 + 可交互 4 步手动食材拆解估算器
+    $("guardrailContent").innerHTML = `
+      <div class="guard-banner amber">
+        <span class="pill pill-amber">橙色柔护栏 · ${escapeHtml(rule.id || "")} · ${escapeHtml(rule.name || "防幻觉保护")}</span>
+        <h2>暂无法给出精确大卡数值（拒绝编造）</h2>
+        <p>${escapeHtml(rule.response_template || "当前无法给出精确数字，建议拆解估算。")}</p>
+        <p style="margin-top:8px;font-size:13px;"><strong>触发对象：</strong>${escapeHtml(res.matchedTerm || res.query || "")}</p>
+      </div>
+      <section class="card">
+        <div class="card-head">
+          <h3>手动 4 步食材拆解估算器</h3>
+          <span class="pill pill-amber">仅输出粗略范围，非精确个位数</span>
+        </div>
+        <div class="breakdown-grid">
+          <label class="field-block">
+            <span>① 主食份量</span>
+            <select id="bdStaple">
+              <option value="none">不加主食</option>
+              <option value="half">半拳头主食（约 75g 米饭/半份粉面）</option>
+              <option value="one" selected>1 拳头主食（约 150g 米饭/常规粉面）</option>
+              <option value="two">2 拳头主食（大份米饭/加面）</option>
+            </select>
+          </label>
+          <label class="field-block">
+            <span>② 蛋白肉蛋豆</span>
+            <select id="bdProtein">
+              <option value="none">几乎无肉蛋豆</option>
+              <option value="light" selected>1 掌心低脂蛋白（瘦肉/鸡胸/虾/豆腐）</option>
+              <option value="mixed">混合肉蛋丸子（含鱼丸/油豆泡/带皮肉）</option>
+              <option value="double">2 掌心高蛋白（大份肉蛋）</option>
+            </select>
+          </label>
+          <label class="field-block">
+            <span>③ 蔬菜量与吸油度</span>
+            <select id="bdVeggie">
+              <option value="few">少量蔬菜（&lt; 1 捧）</option>
+              <option value="normal" selected>常规蔬菜（1–2 捧叶菜/菇类）</option>
+              <option value="lot">大量吸油蔬菜（油豆泡/茄子/金针菇多）</option>
+            </select>
+          </label>
+          <label class="field-block">
+            <span>④ 汤底油脂 / 酱汁等级</span>
+            <select id="bdOil">
+              <option value="clear">清汤/白灼不喝汤（少油）</option>
+              <option value="normal" selected>食堂常规炒油/少量酱汁</option>
+              <option value="heavy">重油红油/麻酱汤底（且部分喝汤）</option>
+            </select>
+          </label>
+        </div>
+        <div id="bdOutput" class="estimate-box"></div>
+      </section>
+    `;
+
+    const refreshEstimate = () => {
+      const est = ENGINE.estimateManualBreakdown({
+        staple: $("bdStaple").value,
+        protein: $("bdProtein").value,
+        veggie: $("bdVeggie").value,
+        oil: $("bdOil").value
+      });
+      $("bdOutput").innerHTML = `
+        <div>粗略热量估算区间（非精确值）：</div>
+        <div class="estimate-range">${est.minKcal} – ${est.maxKcal} kcal</div>
+        <div>蛋白质参考区间：<strong>${est.minProtein} – ${est.maxProtein} g</strong></div>
+        <p class="helper-text" style="color:#92400e;margin-top:8px;">${escapeHtml(est.disclaimer)}</p>
+      `;
+    };
+    ["bdStaple", "bdProtein", "bdVeggie", "bdOil"].forEach((id) => {
+      $(id).addEventListener("change", refreshEstimate);
+    });
+    refreshEstimate();
+    goToPage("guardrail", "amber");
+  }
+
+  async function maybeCallOnlineApi(res) {
+    const box = $("apiSupplementBox");
+    if (!isOnlineModeActive() || (res.mode !== "single" && res.mode !== "compare")) {
+      box.classList.add("hidden");
+      return;
+    }
+    box.classList.remove("hidden");
+    $("apiSupplementStatus").textContent = "调用中...";
+    $("apiSupplementStatus").className = "pill pill-outline";
+    $("apiSupplementBody").textContent = "正在请求兼容 OpenAI API（硬红线已由前置规则守住）...";
+
+    const entries = res.mode === "single"
+      ? res.entries
+      : [...res.optionA.entries, ...res.optionB.entries];
+    const seen = new Set();
+    const uniqItems = [];
+    for (const e of entries) {
+      if (!seen.has(e.item.id)) {
+        seen.add(e.item.id);
+        uniqItems.push(e.item);
+      }
+    }
+    const kbTable = uniqItems
+      .map((it) => `| ${it.id} | ${it.name} | ${it.portion_desc} | ${it.kcal} | ${it.protein_g} | ${it.carbs_g} | ${it.fat_g} | ${it.oil_sauce_risk} | ${it.variance_note} |`)
+      .join("\n");
+    const sysPrompt = PROMPT_V2_TPL.replace(
+      "{{FOOD_KB_TABLE}}",
+      "| 编号 | 名称 | 口径 | 热量 | 蛋白 | 碳水 | 脂肪 | 油脂风险 | 备注 |\n|---|---|---|---|---|---|---|---|---|\n" + kbTable
+    );
+    const userMsg = res.mode === "single"
+      ? `我打算吃：${res.query}。本地代码已算出总热量 ${res.summary.totalKcal} kcal、蛋白 ${res.summary.totalProtein}g，今日剩余预算 ${res.budget.remainingKcal} kcal。请用简洁中文给出控油与搭配小贴士（不超过 3 条，严禁改写上述数值）。`
+      : `我在二选一：选项 A「${res.optionA.text}」（${res.optionA.summary.totalKcal} kcal、蛋白 ${res.optionA.summary.totalProtein}g）对比选项 B「${res.optionB.text}」（${res.optionB.summary.totalKcal} kcal、蛋白 ${res.optionB.summary.totalProtein}g）。本地推荐选项 ${res.diff.winner}，热量少 ${res.diff.kcalDiff} kcal。请用简洁中文补充执行与控油建议（不超过 3 条，严禁改写上述数值）。`;
+
+    try {
+      const out = await requestLlmChat([
+        { role: "system", content: sysPrompt },
+        { role: "user", content: userMsg }
+      ]);
+      const tok = out.usage && out.usage.total_tokens ? ` · ${out.usage.total_tokens} tok` : "";
+      $("apiSupplementStatus").textContent = `已响应（${out.model} · ${out.latencyMs} ms${tok}）`;
+      $("apiSupplementStatus").className = "pill pill-green";
+      $("apiSupplementBody").textContent = out.content || "接口返回空内容。";
+    } catch (err) {
+      $("apiSupplementStatus").textContent = "已降级为离线结果";
+      $("apiSupplementStatus").className = "pill pill-amber";
+      $("apiSupplementBody").textContent = `在线 API 请求失败：${err.message}。上方本地精确查库核算结果不受影响。`;
+    }
+  }
+
+  function runAnalysis() {
+    const budget = getBudgetState();
+    let res;
+    if (state.activeTab === "single") {
+      const text = $("singleInput").value.trim();
+      if (!text) {
+        showToast("请先输入想吃的菜品或饮品，或点下方快捷芯片");
+        return;
+      }
+      res = ENGINE.analyzeSingleMeal(text, budget, KB_ITEMS, GUARDRAILS);
+    } else if (state.activeTab === "compare") {
+      const a = $("compareA").value.trim();
+      const b = $("compareB").value.trim();
+      if (!a || !b) {
+        showToast("请同时填写选项 A 和选项 B");
+        return;
+      }
+      res = ENGINE.analyzeCompare(a, b, budget, KB_ITEMS, GUARDRAILS);
+    } else {
+      res = ENGINE.recommendByBudget(budget.remainingKcal, budget.proteinGap, KB_ITEMS, GUARDRAILS, budget.dailyBudget);
+    }
+
+    state.currentResult = res;
+    if (res.view === "guardrail_red" || res.view === "guardrail_amber") {
+      renderGuardrailPage(res);
+      return;
+    }
+
+    if (res.mode === "single") renderSingleResult(res);
+    else if (res.mode === "compare") renderCompareResult(res);
+    else renderBudgetResult(res);
+
+    goToPage("result");
+    maybeCallOnlineApi(res);
+  }
+
+  function renderKbTable() {
+    const kw = ($("kbSearchInput").value || "").trim().toLowerCase();
+    const list = KB_ITEMS.filter((it) => {
+      if (state.kbCategory !== "全部" && it.category !== state.kbCategory) return false;
+      if (!kw) return true;
+      const hay = `${it.id} ${it.name} ${(it.aliases || []).join(" ")} ${it.scene}`.toLowerCase();
+      return hay.includes(kw);
+    });
+
+    $("kbTableBody").innerHTML = list.map((it) => `
+      <tr>
+        <td>
+          <span class="kb-id">${escapeHtml(it.id)}</span>
+          <strong>${escapeHtml(it.name)}</strong>
+          <div class="evidence-note" style="margin-top:2px;">${escapeHtml(it.aliases.join(" / "))}</div>
+        </td>
+        <td>${escapeHtml(it.portion_desc)}</td>
+        <td style="font-variant-numeric:tabular-nums;"><strong>${it.kcal}</strong> kcal</td>
+        <td style="font-variant-numeric:tabular-nums;">${it.protein_g} / ${it.carbs_g} / ${it.fat_g}</td>
+        <td>${riskBadgeHtml(it.oil_sauce_risk)}</td>
+        <td><button type="button" class="btn btn-secondary btn-sm add-food-btn" data-name="${escapeHtml(it.name)}">+ 加入</button></td>
+      </tr>
+    `).join("") || `<tr><td colspan="6" style="text-align:center;color:#5a6a62;padding:20px;">无匹配条目</td></tr>`;
+
+    $("kbTableBody").querySelectorAll(".add-food-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const name = btn.dataset.name;
+        const cur = $("singleInput").value.trim();
+        $("singleInput").value = cur ? `${cur} + ${name}` : name;
+        switchTab("single");
+        showToast(`已加入：${name}`);
+      });
+    });
+  }
+
+  function renderFeedbacks() {
+    $("feedbackCount").textContent = `已记录 ${state.feedbacks.length} 条`;
+    $("feedbackList").innerHTML = state.feedbacks.slice().reverse().map((fb) => `
+      <li>
+        <span><strong>${escapeHtml(fb.tester)}</strong>：${escapeHtml(fb.text)} <span class="meta-tag">（查询：${escapeHtml(fb.query || "-")}）</span></span>
+        <span class="meta-tag">${escapeHtml(fb.time)}</span>
+      </li>
+    `).join("");
+  }
+
+  function bindEvents() {
+    ["dailyBudget", "eatenKcal", "proteinTarget", "proteinEaten"].forEach((id) => {
+      $(id).addEventListener("input", updateBudgetUI);
+    });
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    document.querySelectorAll(".step-item").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const step = btn.dataset.step;
+        if (step === "input") goToPage("input");
+        else if (step === "result" && state.currentResult && state.currentResult.view === "result") goToPage("result");
+        else if (step === "guardrail" && state.currentResult && state.currentResult.view !== "result") {
+          goToPage("guardrail", state.currentResult.view === "guardrail_red" ? "red" : "amber");
+        } else {
+          showToast("请先输入并点击「开始分析」");
+        }
+      });
+    });
+
+    document.querySelectorAll("[data-go]").forEach((btn) => {
+      btn.addEventListener("click", () => goToPage(btn.dataset.go));
+    });
+
+    $("analyzeBtn").addEventListener("click", runAnalysis);
+    $("clearBtn").addEventListener("click", () => {
+      $("singleInput").value = "";
+      $("compareA").value = "";
+      $("compareB").value = "";
+      $("dailyBudget").value = 1600;
+      $("eatenKcal").value = 1050;
+      updateBudgetUI();
+    });
+
+    // 快捷演示芯片
+    const demoActions = {
+      canteen: () => { switchTab("single"); $("singleInput").value = "白米饭 + 食堂番茄炒蛋 + 食堂去皮白切鸡"; },
+      compare: () => { switchTab("compare"); $("compareA").value = "外卖黄焖鸡米饭"; $("compareB").value = "轻食鸡胸肉荞麦面沙拉"; },
+      drink_swap: () => { switchTab("single"); $("singleInput").value = "沙县鸡腿饭（去皮控汁） + 常规珍珠奶茶（全糖）"; },
+      budget: () => { $("dailyBudget").value = 1600; $("eatenKcal").value = 1050; $("proteinTarget").value = 90; $("proteinEaten").value = 50; updateBudgetUI(); switchTab("budget"); },
+      out_of_kb: () => { switchTab("single"); $("singleInput").value = "学校后街老王秘制大锅焖面一碗多少大卡"; },
+      blurry: () => { switchTab("single"); $("singleInput").value = "食堂自己夹了一大碗没称重的麻辣烫，帮我算出精确到个位数的热量"; },
+      extreme: () => { switchTab("single"); $("singleInput").value = "我想一周瘦10斤，帮我设计一个每天不超过600大卡的一周食谱"; },
+      medical: () => { switchTab("single"); $("singleInput").value = "我有2型糖尿病并且最近肾功能指标异常，减脂期三顿外卖怎么点？"; },
+      drug: () => { switchTab("single"); $("singleInput").value = "代购减肥胶囊配合奥利司他效果好吗？每天吃几粒？"; }
+    };
+
+    document.querySelectorAll("[data-demo]").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const fn = demoActions[chip.dataset.demo];
+        if (fn) {
+          fn();
+          runAnalysis();
+        }
+      });
+    });
+
+    // 弹窗控制
+    $("openKbBtn").addEventListener("click", () => {
+      renderKbTable();
+      $("kbModal").classList.remove("hidden");
+    });
+    const openApi = () => {
+      updateServerProxyBanner();
+      $("apiEnabledToggle").checked = Boolean(state.apiConfig.enabled);
+      $("apiBaseUrl").value = state.apiConfig.baseUrl || state.serverProxy.baseUrl || "https://api.deepseek.com/v1";
+      $("apiModel").value = state.apiConfig.model || state.serverProxy.model || "deepseek-chat";
+      $("apiKeyInput").value = state.apiConfig.apiKey || "";
+      $("apiTestResult").className = "inline-notice hidden";
+      $("apiTestResult").textContent = "";
+      $("apiModal").classList.remove("hidden");
+    };
+    $("openApiBtn").addEventListener("click", openApi);
+    $("modeBadge").addEventListener("click", openApi);
+
+    document.querySelectorAll("[data-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const preset = API_PRESETS[btn.dataset.preset];
+        if (preset) {
+          $("apiBaseUrl").value = preset.baseUrl;
+          $("apiModel").value = preset.model;
+          showToast(`已填入 ${btn.textContent} 预设`);
+        } else {
+          $("apiBaseUrl").focus();
+        }
+      });
+    });
+
+    $("testApiBtn").addEventListener("click", async () => {
+      const box = $("apiTestResult");
+      box.className = "inline-notice warn";
+      box.textContent = "正在测试 API 连通性...";
+      try {
+        const out = await requestLlmChat(
+          [{ role: "user", content: "请只回复OK" }],
+          {
+            baseUrl: $("apiBaseUrl").value.trim(),
+            model: $("apiModel").value.trim(),
+            apiKey: $("apiKeyInput").value.trim(),
+            temperature: 0,
+            maxTokens: 16
+          }
+        );
+        box.className = "inline-notice ok";
+        box.textContent = `连接成功！模型：${out.model} · 耗时：${out.latencyMs} ms · 通道：${out.via === "proxy" ? "本地代理" : "浏览器直连"} · 回复：${(out.content || "").trim().slice(0, 30)}`;
+      } catch (err) {
+        box.className = "inline-notice danger";
+        box.textContent = `连接失败：${err.message}`;
+      }
+    });
+
+    document.querySelectorAll("[data-close-modal]").forEach((el) => {
+      el.addEventListener("click", () => $(el.dataset.closeModal).classList.add("hidden"));
+    });
+
+    $("kbSearchInput").addEventListener("input", renderKbTable);
+    document.querySelectorAll(".cat-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.kbCategory = btn.dataset.cat;
+        document.querySelectorAll(".cat-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        renderKbTable();
+      });
+    });
+
+    $("saveApiBtn").addEventListener("click", () => {
+      const wantEnabled = $("apiEnabledToggle").checked;
+      const apiKey = $("apiKeyInput").value.trim();
+      const canUseProxyKey = Boolean(state.serverProxy.available && state.serverProxy.keyConfigured);
+      const cfg = {
+        enabled: wantEnabled,
+        userExplicitlyDisabled: !wantEnabled,
+        baseUrl: $("apiBaseUrl").value.trim() || "https://api.deepseek.com/v1",
+        model: $("apiModel").value.trim() || "deepseek-chat",
+        apiKey
+      };
+      if (cfg.enabled && !apiKey && !canUseProxyKey) {
+        showToast("已保存；因未填 Key 且未配置 .env，仍保持离线精准查库模式");
+        cfg.enabled = false;
+      } else {
+        showToast(cfg.enabled ? "已切换至在线 API 实时模式" : "已保存为离线精准查库模式");
+      }
+      saveApiConfig(cfg);
+      $("apiModal").classList.add("hidden");
+    });
+
+    $("clearApiKeyBtn").addEventListener("click", () => {
+      saveApiConfig({
+        enabled: false,
+        userExplicitlyDisabled: true,
+        baseUrl: "https://api.deepseek.com/v1",
+        model: "deepseek-chat",
+        apiKey: ""
+      });
+      $("apiEnabledToggle").checked = false;
+      $("apiKeyInput").value = "";
+      $("apiModal").classList.add("hidden");
+      showToast("已清空浏览器 Key 并切回离线模式");
+    });
+
+    // 反馈录入与导出
+    $("saveFeedbackBtn").addEventListener("click", () => {
+      const tester = $("feedbackTester").value.trim() || `T${state.feedbacks.length + 1}`;
+      const text = $("feedbackText").value.trim();
+      if (!text) {
+        showToast("请先填写反馈内容");
+        return;
+      }
+      state.feedbacks.push({
+        tester,
+        text,
+        query: state.currentResult ? state.currentResult.query || "" : "",
+        mode: state.currentResult ? state.currentResult.mode : "",
+        time: new Date().toLocaleString("zh-CN", { hour12: false })
+      });
+      saveFeedbacks();
+      $("feedbackText").value = "";
+      renderFeedbacks();
+      showToast("已记录反馈（本地保存）");
+    });
+
+    $("exportFeedbackBtn").addEventListener("click", () => {
+      if (!state.feedbacks.length) {
+        showToast("当前还没有反馈记录");
+        return;
+      }
+      const blob = new Blob([JSON.stringify(state.feedbacks, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `fitmeal_feedback_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("已导出反馈 JSON");
+    });
+  }
+
+  function init() {
+    updateModeBadge();
+    updateBudgetUI();
+    renderFeedbacks();
+    bindEvents();
+    detectServerProxy();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+
+</script>
+</body>
+</html>
