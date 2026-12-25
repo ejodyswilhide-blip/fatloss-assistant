@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>轻膳守卫 · 减脂点餐与热量估算</title>
+  <link rel="stylesheet" href="styles.css?v=1.3.1">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 顶部栏 -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">膳</div>
+        <div class="brand-text">
+          <h1>轻膳守卫</h1>
+          <p class="brand-sub">减脂点餐与热量估算</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div class="mode-toggle" role="group" aria-label="切换运行模式">
+          <button id="toggleOfflineBtn" type="button" class="mode-toggle-btn active-offline">离线查库</button>
+          <button id="toggleOnlineBtn" type="button" class="mode-toggle-btn">AI 估算</button>
+        </div>
+        <button id="openKbBtn" type="button" class="btn btn-ghost">菜品库 (80)</button>
+        <button id="openApiBtn" type="button" class="btn btn-ghost">设置</button>
+      </div>
+    </header>
+
+    <!-- 页面 1：选餐输入与预算设置 -->
+    <main id="pageInput" class="page active">
+      <section class="card budget-card">
+        <details class="budget-details">
+          <summary class="budget-summary">
+            <span class="budget-summary-left">
+              <strong>今日余量</strong>
+              <span id="budgetRemainPill" class="pill pill-green">剩余 550 kcal · 蛋白缺口 40.0 g</span>
+            </span>
+            <span class="budget-edit-hint">调整预算</span>
+          </summary>
+          <div class="budget-body">
+            <div class="budget-grid">
+              <label class="field">
+                <span>目标热量 (kcal)</span>
+                <input id="dailyBudget" type="number" min="100" max="5000" step="50" value="1600">
+              </label>
+              <label class="field">
+                <span>已吃热量</span>
+                <input id="eatenKcal" type="number" min="0" max="5000" step="50" value="1050">
+              </label>
+              <label class="field">
+                <span>蛋白目标 (g)</span>
+                <input id="proteinTarget" type="number" min="20" max="300" step="5" value="90">
+              </label>
+              <label class="field">
+                <span>已吃蛋白</span>
+                <input id="proteinEaten" type="number" min="0" max="300" step="5" value="50">
+              </label>
+            </div>
+          </div>
+        </details>
+        <div id="budgetNotice" class="inline-notice hidden"></div>
+      </section>
+
+      <section class="card input-card">
+        <div class="mode-tabs" role="tablist" aria-label="查询模式">
+          <button type="button" class="tab-btn active" data-tab="single" role="tab" aria-selected="true">算一顿</button>
+          <button type="button" class="tab-btn" data-tab="compare" role="tab" aria-selected="false">二选一</button>
+          <button type="button" class="tab-btn" data-tab="budget" role="tab" aria-selected="false">按预算挑</button>
+        </div>
+
+        <!-- 单餐核算输入 -->
+        <div id="panelSingle" class="tab-panel active">
+          <label class="field-block" for="singleInput">
+            <span class="field-title">这顿打算吃什么？</span>
+            <textarea id="singleInput" rows="2" placeholder="输入菜名或饮品，多道用 + 分隔，回车即可估算（如：鸭腿饭）"></textarea>
+          </label>
+          <div id="inputSuggestions" class="suggest-row hidden" aria-label="输入联想候选"></div>
+        </div>
+
+        <!-- 二选一对比输入 -->
+        <div id="panelCompare" class="tab-panel">
+          <div class="compare-inputs">
+            <label class="field-block" for="compareA">
+              <span class="field-title">选项 A</span>
+              <input id="compareA" type="text" placeholder="例如：外卖黄焖鸡米饭" value="外卖黄焖鸡米饭">
+            </label>
+            <div class="vs-badge" aria-hidden="true">VS</div>
+            <label class="field-block" for="compareB">
+              <span class="field-title">选项 B</span>
+              <input id="compareB" type="text" placeholder="例如：轻食鸡胸肉荞麦面沙拉" value="轻食鸡胸肉荞麦面沙拉">
+            </label>
+          </div>
+        </div>
+
+        <!-- 预算推荐说明 -->
+        <div id="panelBudget" class="tab-panel">
+          <div class="budget-recommend-box">
+            <p>根据剩余热量与蛋白缺口，从 80 道常吃菜品中筛选 3 套不超标搭配。</p>
+          </div>
+        </div>
+
+        <!-- 常查示例 -->
+        <div class="chips-section">
+          <span class="chips-title">常查示例：</span>
+          <div class="chips-grid" id="demoChips">
+            <button type="button" class="chip chip-ok" data-demo="duck_rice">鸭腿饭</button>
+            <button type="button" class="chip chip-ok" data-demo="canteen">白米饭 + 番茄炒蛋 + 白切鸡</button>
+            <button type="button" class="chip chip-ok" data-demo="compare">黄焖鸡 vs 轻食碗</button>
+            <button type="button" class="chip chip-ok" data-demo="roast_goose">广式烧鹅饭</button>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button id="clearBtn" type="button" class="btn btn-secondary">清空</button>
+          <button id="analyzeBtn" type="button" class="btn btn-primary btn-lg">开始估算</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- 页面 2：估算结果 -->
+    <section id="pageResult" class="page">
+      <div class="page-toolbar">
+        <button type="button" class="btn btn-secondary" data-go="input">← 返回</button>
+        <div id="resultMeta" class="meta-tag"></div>
+      </div>
+
+      <div id="resultContent"></div>
+
+      <!-- AI 补充建议区（仅在线模式展示） -->
+      <div id="apiSupplementBox" class="card api-card hidden">
+        <div class="card-head">
+          <h3>AI 控油与搭配建议</h3>
+          <span id="apiSupplementStatus" class="pill pill-outline">等待中</span>
+        </div>
+        <div id="apiSupplementBody" class="api-body"></div>
+      </div>
+    </section>
+
+    <!-- 页面 3：边界与安全提示 -->
+    <section id="pageGuardrail" class="page">
+      <div class="page-toolbar">
+        <button type="button" class="btn btn-secondary" data-go="input">← 返回</button>
+        <div id="guardrailMeta" class="meta-tag"></div>
+      </div>
+
+      <!-- 橙色提示：AI 食材拆解与区间估算（红色安全提醒绝不显示、绝不调用） -->
+      <div id="guardrailApiBox" class="card api-card hidden">
+        <div class="card-head">
+          <h3>AI 食材拆解与区间估算</h3>
+          <span id="guardrailApiStatus" class="pill pill-outline">等待中</span>
+        </div>
+        <div id="guardrailApiBody" class="api-body"></div>
+      </div>
+
+      <div id="guardrailContent"></div>
+    </section>
+
+    <footer class="footer">
+      <p>数据参考《中国食物成分表》及公开营养标签，仅供健康成人参考，不替代专业诊疗</p>
+    </footer>
+  </div>
+
+  <!-- 80 菜品库弹窗 -->
+  <div id="kbModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="kbModalTitle">
+    <div class="modal-backdrop" data-close-modal="kbModal"></div>
+    <div class="modal-panel modal-wide">
+      <div class="modal-head">
+        <h2 id="kbModalTitle">菜品库 (80)</h2>
+        <button type="button" class="icon-close" data-close-modal="kbModal" aria-label="关闭">×</button>
+      </div>
+      <div class="kb-toolbar">
+        <input id="kbSearchInput" type="search" placeholder="搜菜名或别称（如 鸭腿饭、生椰）">
+        <div id="kbCategoryFilters" class="kb-cats">
+          <button type="button" class="cat-btn active" data-cat="全部">全部 (80)</button>
+          <button type="button" class="cat-btn" data-cat="主食">主食 (20)</button>
+          <button type="button" class="cat-btn" data-cat="食堂/外卖菜">食堂/外卖菜 (40)</button>
+          <button type="button" class="cat-btn" data-cat="饮品">饮品 (10)</button>
+          <button type="button" class="cat-btn" data-cat="加餐/便利店">加餐/便利店 (10)</button>
+        </div>
+      </div>
+      <div class="kb-list-wrap">
+        <table class="kb-table">
+          <thead>
+            <tr>
+              <th>编号 / 名称</th>
+              <th>标准份量口径</th>
+              <th>热量</th>
+              <th>P / C / F (g)</th>
+              <th>风险</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="kbTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI 设置弹窗 -->
+  <div id="apiModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="apiModalTitle">
+    <div class="modal-backdrop" data-close-modal="apiModal"></div>
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h2 id="apiModalTitle">AI 设置</h2>
+        <button type="button" class="icon-close" data-close-modal="apiModal" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="helper-text">默认离线查库（免网络、秒出结果）；开启「AI 估算」将通过安全代理调用 DeepSeek，也可在此填写自己的 API Key。</p>
+        <div id="serverProxyStatus" class="inline-notice hidden"></div>
+        <div class="preset-row" aria-label="模型厂商快捷预设">
+          <span class="preset-label">快捷预设：</span>
+          <button type="button" class="preset-btn" data-preset="deepseek">DeepSeek</button>
+          <button type="button" class="preset-btn" data-preset="siliconflow">硅基流动</button>
+          <button type="button" class="preset-btn" data-preset="qwen">通义千问</button>
+          <button type="button" class="preset-btn" data-preset="custom">自定义</button>
+        </div>
+        <label class="switch-row">
+          <input id="apiEnabledToggle" type="checkbox">
+          <span>启用在线 API 实时补充建议模式</span>
+        </label>
+        <label class="field-block">
+          <span>共享代理地址（Cloudflare Worker URL，可选）</span>
+          <input id="apiProxyUrl" type="url" placeholder="https://你的worker.workers.dev（部署后填此项，访客免填 Key）">
+        </label>
+        <label class="field-block">
+          <span>Base URL（直连或本地代理时使用）</span>
+          <input id="apiBaseUrl" type="text" placeholder="https://api.deepseek.com/v1" value="https://api.deepseek.com/v1">
+        </label>
+        <label class="field-block">
+          <span>模型名称</span>
+          <input id="apiModel" type="text" placeholder="deepseek-chat" value="deepseek-chat">
+        </label>
+        <label class="field-block">
+          <span>API Key（仅存于当前浏览器 localStorage；若已用本地 .env 代理可留空）</span>
+          <input id="apiKeyInput" type="password" placeholder="sk-...（使用 .env 代理时可留空）">
+        </label>
+        <div id="apiTestResult" class="inline-notice hidden"></div>
+        <div class="modal-actions modal-actions-split">
+          <button id="testApiBtn" type="button" class="btn btn-ghost">测试 API 连通性</button>
+          <div class="modal-actions-right">
+            <button id="clearApiKeyBtn" type="button" class="btn btn-secondary">清空 Key 并切回离线</button>
+            <button id="saveApiBtn" type="button" class="btn btn-primary">保存设置</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script src="embedded_data.js?v=1.3.1"></script>
+  <script src="engine.js?v=1.3.1"></script>
+  <script src="app.js?v=1.3.1"></script>
+</body>
+</html>
