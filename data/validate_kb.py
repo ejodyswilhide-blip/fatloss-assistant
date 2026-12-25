@@ -19,8 +19,8 @@ KB_CSV_PATH = BASE_DIR / "data" / "food_kb.csv"
 RULES_PATH = BASE_DIR / "strategy" / "safety_guardrails.json"
 
 EXPECTED_CATEGORY_COUNTS = {
-    "主食": 15,
-    "食堂/外卖菜": 25,
+    "主食": 20,
+    "食堂/外卖菜": 40,
     "饮品": 10,
     "加餐/便利店": 10,
 }
@@ -68,13 +68,13 @@ def validate_kb(kb: dict) -> tuple[list[str], list[dict]]:
     if not isinstance(items, list):
         return ["food_kb.json 缺少 items 数组"], []
 
-    if len(items) != 60:
-        errors.append(f"条目总数应为 60，实际为 {len(items)}")
+    if len(items) != 80:
+        errors.append(f"条目总数应为 80，实际为 {len(items)}")
 
-    expected_ids = [f"F{i:03d}" for i in range(1, 61)]
+    expected_ids = [f"F{i:03d}" for i in range(1, 81)]
     actual_ids = [item.get("id") for item in items]
     if actual_ids != expected_ids:
-        errors.append("ID 未按 F001–F060 连续唯一排列")
+        errors.append("ID 未按 F001–F080 连续唯一排列")
 
     cat_counts: Counter[str] = Counter()
     atwater_fails: list[str] = []

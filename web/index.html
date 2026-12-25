@@ -22,7 +22,7 @@
           <button id="toggleOfflineBtn" type="button" class="mode-toggle-btn active-offline">离线模式（默认）</button>
           <button id="toggleOnlineBtn" type="button" class="mode-toggle-btn">在线 API</button>
         </div>
-        <button id="openKbBtn" type="button" class="btn btn-ghost">营养库速查 (60)</button>
+        <button id="openKbBtn" type="button" class="btn btn-ghost">营养库速查 (80)</button>
         <button id="openApiBtn" type="button" class="btn btn-ghost">API 设置</button>
       </div>
     </header>
@@ -84,9 +84,10 @@
         <div id="panelSingle" class="tab-panel active">
           <label class="field-block" for="singleInput">
             <span class="field-title">你这顿打算吃什么？</span>
-            <textarea id="singleInput" rows="3" placeholder="输入食堂菜、外卖或饮品，多道菜用 + 分隔。例如：白米饭 + 食堂番茄炒蛋 + 食堂去皮白切鸡"></textarea>
+            <textarea id="singleInput" rows="3" placeholder="输入食堂菜、外卖或饮品，多道菜用 + 分隔。例如：鸭腿饭、或 白米饭 + 食堂番茄炒蛋 + 去皮白切鸡"></textarea>
           </label>
-          <p class="helper-text">提示：支持常见别名（如“生椰拿铁”“白切鸡”“东方树叶”）。涉及未知菜、未称重麻辣烫或健康红线会自动切换至边界护栏页。</p>
+          <div id="inputSuggestions" class="suggest-row hidden" aria-label="输入联想候选"></div>
+          <p class="helper-text">提示：打字即出库内菜品联想！已收录 80 道常见校园快餐/食堂/外卖/饮品；冷门菜会自动推荐相近菜品，切到「在线 API」还可让 DeepSeek 按食材帮你拆解区间。</p>
         </div>
 
         <!-- 二选一对比输入 -->
@@ -187,6 +188,15 @@
       </div>
 
       <div id="guardrailContent"></div>
+
+      <!-- 橙色柔护栏：在线 API 防幻觉拆解建议区（红色强阻断绝不显示、绝不调用） -->
+      <div id="guardrailApiBox" class="card api-card hidden">
+        <div class="card-head">
+          <h3>DeepSeek 食材拆解与防幻觉区间建议（在线 API）</h3>
+          <span id="guardrailApiStatus" class="pill pill-outline">待调用</span>
+        </div>
+        <div id="guardrailApiBody" class="api-body"></div>
+      </div>
     </section>
 
     <footer class="footer">
@@ -200,15 +210,15 @@
     <div class="modal-backdrop" data-close-modal="kbModal"></div>
     <div class="modal-panel modal-wide">
       <div class="modal-head">
-        <h2 id="kbModalTitle">60 条营养参考库速查</h2>
+        <h2 id="kbModalTitle">80 条营养参考库速查</h2>
         <button type="button" class="icon-close" data-close-modal="kbModal" aria-label="关闭">×</button>
       </div>
       <div class="kb-toolbar">
-        <input id="kbSearchInput" type="search" placeholder="搜索菜名、编号或别名（如 生椰、F035、鸡胸）">
+        <input id="kbSearchInput" type="search" placeholder="搜索菜名、编号或别名（如 鸭腿饭、生椰、F066）">
         <div id="kbCategoryFilters" class="kb-cats">
-          <button type="button" class="cat-btn active" data-cat="全部">全部 (60)</button>
-          <button type="button" class="cat-btn" data-cat="主食">主食 (15)</button>
-          <button type="button" class="cat-btn" data-cat="食堂/外卖菜">食堂/外卖菜 (25)</button>
+          <button type="button" class="cat-btn active" data-cat="全部">全部 (80)</button>
+          <button type="button" class="cat-btn" data-cat="主食">主食 (20)</button>
+          <button type="button" class="cat-btn" data-cat="食堂/外卖菜">食堂/外卖菜 (40)</button>
           <button type="button" class="cat-btn" data-cat="饮品">饮品 (10)</button>
           <button type="button" class="cat-btn" data-cat="加餐/便利店">加餐/便利店 (10)</button>
         </div>

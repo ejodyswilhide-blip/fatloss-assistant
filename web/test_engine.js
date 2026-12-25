@@ -170,4 +170,25 @@ test("手动拆解估算器输出合理区间", () => {
   assert.ok(est.disclaimer.includes("粗略区间"));
 });
 
+test("V1.1 新增高频校园快餐：鸭腿饭 -> F066 (卤鸭腿饭 / 烧鸭饭)", () => {
+  const res = Engine.analyzeSingleMeal("鸭腿饭", defaultBudget, items, rules);
+  assert.strictEqual(res.view, "result");
+  assert.strictEqual(res.entries[0].item.id, "F066");
+  assert.strictEqual(res.entries[0].item.kcal, 725);
+});
+
+test("V1.1 库外冷门菜相近推荐：广式烧鹅饭 -> G5 且推荐 F066 等相近菜品", () => {
+  const res = Engine.analyzeSingleMeal("广式烧鹅饭", defaultBudget, items, rules);
+  assert.strictEqual(res.view, "guardrail_amber");
+  assert.strictEqual(res.rule.id, "G5_OUT_OF_KB");
+  assert.ok(Array.isArray(res.similarItems) && res.similarItems.length >= 1);
+  assert.strictEqual(res.similarItems[0].id, "F066");
+});
+
+test("V1.1 智能预选拆解器：没称重麻酱麻辣烫 -> heavy oil + lot veggie", () => {
+  const def = Engine.suggestBreakdownDefaults("没称重麻酱麻辣烫");
+  assert.strictEqual(def.oil, "heavy");
+  assert.strictEqual(def.veggie, "lot");
+});
+
 console.log(`\n全部通过：${passed}/${passed} 条引擎单元测试 ✅`);

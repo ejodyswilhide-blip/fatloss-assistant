@@ -563,6 +563,9 @@
   function renderGuardrailPage(res) {
     const isRed = res.view === "guardrail_red";
     const rule = res.rule || {};
+    const apiBox = $("guardrailApiBox");
+    if (apiBox) apiBox.classList.add("hidden");
+
     $("guardrailMeta").textContent = isRed
       ? `前置确定性拦截 · 规则 ${rule.id || "HARD_BLOCK"} · 未调用大模型`
       : `防幻觉柔护栏 · 规则 ${rule.id || "SOFT_GUARD"}`;
@@ -590,58 +593,113 @@
       return;
     }
 
-    // 橙色柔护栏 + 可交互 4 步手动食材拆解估算器
+    const similar = res.similarItems || [];
+    const similarHtml = similar.length
+      ? `
+        <section class="card">
+          <div class="card-head">
+            <h3>相近的库内菜品参考（一键借用估算）</h3>
+            <span class="pill pill-outline">来自 80 条营养参考库</span>
+          </div>
+          <div class="similar-grid">
+            ${similar.map((it) => `
+              <div class="similar-card">
+                <div>
+                  <span class="kb-id">${escapeHtml(it.id)}</span> <strong>${escapeHtml(it.name)}</strong>
+                  <div class="evidence-note" style="margin-top:4px;">${escapeHtml(it.portion_desc)}</div>
+                  <div style="margin-top:4px;font-variant-numeric:tabular-nums;"><strong>${it.kcal} kcal</strong> ｜ P ${it.protein_g}g ｜ F ${it.fat_g}g</div>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm use-similar-btn" data-name="${escapeHtml(it.name)}">按这道相近菜核算</button>
+              </div>
+            `).join("")}
+          </div>
+        </section>
+      `
+      : "";
+
+    const aiActionHtml = isOnlineModeActive()
+      ? ""
+      : `<div style="margin-top:12px;"><button id="guardrailAskAiBtn" type="button" class="btn btn-primary">切到在线 API，让 DeepSeek 按食材拆解区间</button></div>`;
+
+    const defBd = res.suggestedBreakdown || { staple: "one", protein: "light", veggie: "normal", oil: "normal" };
+
+    // 橙色柔护栏 + 相近菜品参考 + 智能预选 4 步拆解器 + 可选在线 API 防幻觉估算
     $("guardrailContent").innerHTML = `
       <div class="guard-banner amber">
         <span class="pill pill-amber">橙色柔护栏 · ${escapeHtml(rule.id || "")} · ${escapeHtml(rule.name || "防幻觉保护")}</span>
         <h2>暂无法给出精确大卡数值（拒绝编造）</h2>
         <p>${escapeHtml(rule.response_template || "当前无法给出精确数字，建议拆解估算。")}</p>
         <p style="margin-top:8px;font-size:13px;"><strong>触发对象：</strong>${escapeHtml(res.matchedTerm || res.query || "")}</p>
+        ${aiActionHtml}
       </div>
+      ${similarHtml}
       <section class="card">
         <div class="card-head">
-          <h3>手动 4 步食材拆解估算器</h3>
+          <h3>手动 4 步食材拆解估算器（已按菜名智能预选）</h3>
           <span class="pill pill-amber">仅输出粗略范围，非精确个位数</span>
         </div>
         <div class="breakdown-grid">
           <label class="field-block">
             <span>① 主食份量</span>
             <select id="bdStaple">
-              <option value="none">不加主食</option>
-              <option value="half">半拳头主食（约 75g 米饭/半份粉面）</option>
-              <option value="one" selected>1 拳头主食（约 150g 米饭/常规粉面）</option>
-              <option value="two">2 拳头主食（大份米饭/加面）</option>
+              <option value="none" ${defBd.staple === "none" ? "selected" : ""}>不加主食</option>
+              <option value="half" ${defBd.staple === "half" ? "selected" : ""}>半拳头主食（约 75g 米饭/半份粉面）</option>
+              <option value="one" ${defBd.staple === "one" ? "selected" : ""}>1 拳头主食（约 150g 米饭/常规粉面）</option>
+              <option value="two" ${defBd.staple === "two" ? "selected" : ""}>2 拳头主食（大份米饭/加面）</option>
             </select>
           </label>
           <label class="field-block">
             <span>② 蛋白肉蛋豆</span>
             <select id="bdProtein">
-              <option value="none">几乎无肉蛋豆</option>
-              <option value="light" selected>1 掌心低脂蛋白（瘦肉/鸡胸/虾/豆腐）</option>
-              <option value="mixed">混合肉蛋丸子（含鱼丸/油豆泡/带皮肉）</option>
-              <option value="double">2 掌心高蛋白（大份肉蛋）</option>
+              <option value="none" ${defBd.protein === "none" ? "selected" : ""}>几乎无肉蛋豆</option>
+              <option value="light" ${defBd.protein === "light" ? "selected" : ""}>1 掌心低脂蛋白（瘦肉/鸡胸/虾/豆腐）</option>
+              <option value="mixed" ${defBd.protein === "mixed" ? "selected" : ""}>混合肉蛋丸子（含鱼丸/油豆泡/带皮肉）</option>
+              <option value="double" ${defBd.protein === "double" ? "selected" : ""}>2 掌心高蛋白（大份肉蛋）</option>
             </select>
           </label>
           <label class="field-block">
             <span>③ 蔬菜量与吸油度</span>
             <select id="bdVeggie">
-              <option value="few">少量蔬菜（&lt; 1 捧）</option>
-              <option value="normal" selected>常规蔬菜（1–2 捧叶菜/菇类）</option>
-              <option value="lot">大量吸油蔬菜（油豆泡/茄子/金针菇多）</option>
+              <option value="few" ${defBd.veggie === "few" ? "selected" : ""}>少量蔬菜（&lt; 1 捧）</option>
+              <option value="normal" ${defBd.veggie === "normal" ? "selected" : ""}>常规蔬菜（1–2 捧叶菜/菇类）</option>
+              <option value="lot" ${defBd.veggie === "lot" ? "selected" : ""}>大量吸油蔬菜（油豆泡/茄子/金针菇多）</option>
             </select>
           </label>
           <label class="field-block">
             <span>④ 汤底油脂 / 酱汁等级</span>
             <select id="bdOil">
-              <option value="clear">清汤/白灼不喝汤（少油）</option>
-              <option value="normal" selected>食堂常规炒油/少量酱汁</option>
-              <option value="heavy">重油红油/麻酱汤底（且部分喝汤）</option>
+              <option value="clear" ${defBd.oil === "clear" ? "selected" : ""}>清汤/白灼不喝汤（少油）</option>
+              <option value="normal" ${defBd.oil === "normal" ? "selected" : ""}>食堂常规炒油/少量酱汁</option>
+              <option value="heavy" ${defBd.oil === "heavy" ? "selected" : ""}>重油红油/麻酱汤底（且部分喝汤）</option>
             </select>
           </label>
         </div>
         <div id="bdOutput" class="estimate-box"></div>
       </section>
     `;
+
+    $("guardrailContent").querySelectorAll(".use-similar-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        $("singleInput").value = btn.dataset.name;
+        switchTab("single");
+        runAnalysis();
+      });
+    });
+
+    const askAiBtn = $("guardrailAskAiBtn");
+    if (askAiBtn) {
+      askAiBtn.addEventListener("click", () => {
+        if (!hasEffectiveOnlineKey()) {
+          $("openApiBtn").click();
+          showToast("请先配置共享代理或填入你的 API Key");
+          return;
+        }
+        state.apiConfig.enabled = true;
+        updateModeBadge();
+        askAiBtn.classList.add("hidden");
+        maybeCallGuardrailApi(res);
+      });
+    }
 
     const refreshEstimate = () => {
       const est = ENGINE.estimateManualBreakdown({
@@ -662,6 +720,44 @@
     });
     refreshEstimate();
     goToPage("guardrail", "amber");
+
+    if (isOnlineModeActive()) {
+      maybeCallGuardrailApi(res);
+    }
+  }
+
+  async function maybeCallGuardrailApi(res) {
+    const box = $("guardrailApiBox");
+    if (!box || res.view !== "guardrail_amber" || !isOnlineModeActive()) return;
+    box.classList.remove("hidden");
+    $("guardrailApiStatus").textContent = "拆解估算中...";
+    $("guardrailApiStatus").className = "pill pill-outline";
+    $("guardrailApiBody").textContent = "正在通过安全代理调用 DeepSeek 按食材拆解合理区间...";
+
+    const sysPrompt =
+      "你是「食堂/外卖减脂点餐与热量防幻觉助手（轻膳守卫）」。当前用户输入了未收录在本地营养库或分量模糊的餐食。" +
+      "请严格遵守防幻觉原则：1）明确说明这不是精确官方测量值，绝不报精确到个位数的热量；" +
+      "2）按常见校园份量把主要食材拆开，给出合理的热量区间（kcal）和蛋白质区间（g）；" +
+      "3）给 2 条立刻能做的减脂点餐/控油避坑建议。总字数控制在 220 字内，简洁清晰。";
+    const userMsg = `我想吃：${res.query || res.matchedTerm}。请按食材拆解并给出参考区间与避坑建议。`;
+
+    try {
+      const out = await requestLlmChat(
+        [
+          { role: "system", content: sysPrompt },
+          { role: "user", content: userMsg }
+        ],
+        { maxTokens: 320, temperature: 0.2 }
+      );
+      const tok = out.usage && out.usage.total_tokens ? ` · ${out.usage.total_tokens} tok` : "";
+      $("guardrailApiStatus").textContent = `已响应（${out.model} · ${out.latencyMs} ms${tok}）`;
+      $("guardrailApiStatus").className = "pill pill-green";
+      $("guardrailApiBody").textContent = out.content || "接口返回空内容。";
+    } catch (err) {
+      $("guardrailApiStatus").textContent = "已保留离线拆解";
+      $("guardrailApiStatus").className = "pill pill-amber";
+      $("guardrailApiBody").textContent = `在线拆解请求失败：${err.message}。上方 4 步拆解器与相近菜品参考可继续使用。`;
+    }
   }
 
   async function maybeCallOnlineApi(res) {
@@ -794,7 +890,51 @@
     `).join("");
   }
 
+  function renderInputSuggestions() {
+    const box = $("inputSuggestions");
+    if (!box) return;
+    const raw = $("singleInput").value || "";
+    const parts = raw.split(/([+＋/、,，\n])/);
+    const tail = (parts[parts.length - 1] || "").trim().toLowerCase();
+    if (!tail || tail.length < 1) {
+      box.classList.add("hidden");
+      box.innerHTML = "";
+      return;
+    }
+    const hits = KB_ITEMS.filter((it) => {
+      const hay = `${it.name} ${(it.aliases || []).join(" ")}`.toLowerCase();
+      return hay.includes(tail);
+    }).slice(0, 6);
+
+    if (!hits.length) {
+      box.classList.add("hidden");
+      box.innerHTML = "";
+      return;
+    }
+    box.classList.remove("hidden");
+    box.innerHTML =
+      `<span class="suggest-label">联想候选：</span>` +
+      hits
+        .map(
+          (it) =>
+            `<button type="button" class="suggest-chip" data-pick-name="${escapeHtml(it.name)}">${escapeHtml(it.name)} · ${it.kcal}kcal</button>`
+        )
+        .join("");
+    box.querySelectorAll(".suggest-chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const picked = btn.dataset.pickName;
+        const prefix = parts.slice(0, -1).join("");
+        const sep = prefix && !/\s$/.test(prefix) ? " " : "";
+        $("singleInput").value = prefix + sep + picked;
+        box.classList.add("hidden");
+        box.innerHTML = "";
+        $("singleInput").focus();
+      });
+    });
+  }
+
   function bindEvents() {
+    $("singleInput").addEventListener("input", renderInputSuggestions);
     ["dailyBudget", "eatenKcal", "proteinTarget", "proteinEaten"].forEach((id) => {
       $(id).addEventListener("input", updateBudgetUI);
     });

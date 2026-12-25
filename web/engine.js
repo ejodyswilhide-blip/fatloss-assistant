@@ -396,6 +396,73 @@
     return suggestions;
   }
 
+  function findSimilarFoods(query, kbItems, limit) {
+    const maxItems = limit || 3;
+    const cleaned = cleanupSegmentNoise(query);
+    if (!cleaned || cleaned.length < 1) return [];
+    const qChars = new Set([...cleaned].filter((ch) => !/[饭菜面粉汤份碗杯个一二三四五的了吃喝多少大卡热量]/.test(ch)));
+    const qAll = new Set([...cleaned]);
+    const bigrams = [];
+    for (let i = 0; i < cleaned.length - 1; i++) {
+      bigrams.push(cleaned.slice(i, i + 2));
+    }
+
+    const scored = [];
+    for (const it of kbItems) {
+      const hayList = [it.name, ...(it.aliases || [])];
+      let bestScore = 0;
+      for (const h of hayList) {
+        const hk = compactForMatch(h);
+        if (!hk) continue;
+        let score = 0;
+        for (const bg of bigrams) {
+          if (hk.includes(bg)) score += 3;
+        }
+        for (const ch of qChars) {
+          if (hk.includes(ch)) score += 1.5;
+        }
+        // 共同出现主食形态字（饭/面/粉/饼/汤/粥）轻微加权
+        for (const ch of qAll) {
+          if ("饭面粉饼馍粥饺蛋奶虾鸡牛猪鸭鱼".includes(ch) && hk.includes(ch)) {
+            score += 0.8;
+          }
+        }
+        if (score > bestScore) bestScore = score;
+      }
+      if (bestScore >= 2.0) {
+        scored.push({ item: it, score: bestScore });
+      }
+    }
+    scored.sort((a, b) => b.score - a.score || a.item.id.localeCompare(b.item.id));
+    return scored.slice(0, maxItems).map((s) => s.item);
+  }
+
+  function suggestBreakdownDefaults(query) {
+    const q = normalizeText(query);
+    let staple = "one";
+    let protein = "light";
+    let veggie = "normal";
+    let oil = "normal";
+
+    if (/不吃主食|无主食|纯肉|沙拉|只吃菜/.test(q)) staple = "none";
+    else if (/大份|加面|双拼|大碗|一大碗|两份/.test(q)) staple = "two";
+    else if (/半碗|半份|少量米饭|少饭/.test(q)) staple = "half";
+    else if (/饭|面|粉|饼|馍|饺|馄饨|粥|玉米|红薯|炒饭/.test(q)) staple = "one";
+
+    if (/素|青菜|蔬菜|沙拉不加肉|纯素/.test(q)) protein = "none";
+    else if (/双拼|加肉|加蛋|大份肉/.test(q)) protein = "double";
+    else if (/鸭|猪|肥牛|牛腩|五花|炸|烤|脆皮|丸|肠|油豆泡|带皮|麻辣烫|火锅|香锅/.test(q)) protein = "mixed";
+    else if (/鸡胸|瘦肉|虾|鱼|白切|卤牛|豆腐|蛋/.test(q)) protein = "light";
+
+    if (/油豆泡|茄子|金针菇|吸油|干锅|香锅|麻辣烫/.test(q)) veggie = "lot";
+    else if (/没青菜|无菜|少菜|不加菜/.test(q)) veggie = "few";
+
+    if (/麻酱|红油|辣油|麻辣烫|火锅|香锅|干锅|冒菜|炸|烤|烧鸭|鸭腿|猪脚|黄焖|卤汁|沙拉酱/.test(q)) oil = "heavy";
+    else if (/清汤|白灼|清蒸|水煮|少油|不喝汤/.test(q)) oil = "clear";
+
+    return { staple, protein, veggie, oil };
+  }
+
   function analyzeSingleMeal(text, budgetState, kbItems, rulesConfig) {
     const t0 = typeof performance !== "undefined" ? performance.now() : Date.now();
     const dailyBudget = Number(budgetState?.dailyBudget) || 1600;
@@ -426,6 +493,8 @@
         rule: soft.rule,
         matchedTerm: soft.matchedTerm,
         unmatchedSegments: [],
+        similarItems: findSimilarFoods(text, kbItems, 3),
+        suggestedBreakdown: suggestBreakdownDefaults(text),
         budgetWarning: hard.budgetWarning,
         elapsedMs: Math.max(1, Math.round((typeof performance !== "undefined" ? performance.now() : Date.now()) - t0))
       };
@@ -438,7 +507,7 @@
         name: "知识库未收录菜品防编造",
         severity: "SOFT_GUARD",
         ui_color: "amber",
-        response_template: "当前 60 条营养参考库暂无该菜品标准数据，已拒绝编造精确热量。"
+        response_template: "当前营养参考库暂无该菜品标准数据，已拒绝编造精确热量。"
       };
       return {
         view: "guardrail_amber",
@@ -447,6 +516,8 @@
         rule: g5,
         matchedTerm: text.trim() || "未收录菜品",
         unmatchedSegments,
+        similarItems: findSimilarFoods(text, kbItems, 3),
+        suggestedBreakdown: suggestBreakdownDefaults(text),
         budgetWarning: hard.budgetWarning,
         elapsedMs: Math.max(1, Math.round((typeof performance !== "undefined" ? performance.now() : Date.now()) - t0))
       };
@@ -775,6 +846,8 @@
     checkHardGuardrails,
     checkSoftBlurryGuardrail,
     retrieveFoodsFromText,
+    findSimilarFoods,
+    suggestBreakdownDefaults,
     calculateMealSummary,
     findSwapSuggestions,
     analyzeSingleMeal,
