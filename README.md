@@ -53,7 +53,12 @@ fatloss-assistant/
     ├── server.py                             # 零依赖本地静态与 /api/chat 安全转发代理（免跨域）
     ├── sync_data.py                          # 数据同步与单文件便携版打包脚本
     ├── fitmeal_demo_portable.html            # 单文件便携版（可直接微信发给同学打开试用）
-    └── test_engine.js                        # Node 自动化单元测试（Q1–Q14 与安全拦截）
+    ├── test_engine.js                        # Node 自动化单元测试（Q1–Q14 与安全拦截）
+└── deploy/
+    └── cloudflare-worker/
+        ├── worker.js                         # 免手机号 Cloudflare Worker 安全代理（仅读 Secret，防盗刷）
+        ├── wrangler.toml                     # Worker 配置文件（不含密钥）
+        └── README.md                         # 4 步网页粘贴部署指引
 ```
 
 ## 快速打开 Web Demo

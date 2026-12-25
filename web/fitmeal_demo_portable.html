@@ -110,6 +110,43 @@ html, body {
   gap: 8px;
 }
 
+.mode-toggle {
+  display: inline-flex;
+  align-items: center;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.mode-toggle-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.mode-toggle-btn.active-offline {
+  background: var(--primary);
+  color: #fff;
+}
+
+.mode-toggle-btn.active-online {
+  background: #2563eb;
+  color: #fff;
+}
+
+.mode-toggle-btn:hover:not(.active-offline):not(.active-online) {
+  color: var(--text);
+}
+
 .mode-badge {
   display: inline-flex;
   align-items: center;
@@ -1340,10 +1377,10 @@ details.swap-details summary::-webkit-details-marker {
         </div>
       </div>
       <div class="topbar-actions">
-        <button id="modeBadge" type="button" class="mode-badge mode-offline" title="点击配置或切换在线 API">
-          <span class="dot"></span>
-          <span id="modeBadgeText">离线精准查库演算模式（无 API）</span>
-        </button>
+        <div class="mode-toggle" role="group" aria-label="切换运行模式">
+          <button id="toggleOfflineBtn" type="button" class="mode-toggle-btn active-offline">离线模式（默认）</button>
+          <button id="toggleOnlineBtn" type="button" class="mode-toggle-btn">在线 API</button>
+        </div>
         <button id="openKbBtn" type="button" class="btn btn-ghost">营养库速查 (60)</button>
         <button id="openApiBtn" type="button" class="btn btn-ghost">API 设置</button>
       </div>
@@ -1576,7 +1613,11 @@ details.swap-details summary::-webkit-details-marker {
           <span>启用在线 API 实时补充建议模式</span>
         </label>
         <label class="field-block">
-          <span>Base URL</span>
+          <span>共享代理地址（Cloudflare Worker URL，可选）</span>
+          <input id="apiProxyUrl" type="url" placeholder="https://你的worker.workers.dev（部署后填此项，访客免填 Key）">
+        </label>
+        <label class="field-block">
+          <span>Base URL（直连或本地代理时使用）</span>
           <input id="apiBaseUrl" type="text" placeholder="https://api.deepseek.com/v1" value="https://api.deepseek.com/v1">
         </label>
         <label class="field-block">
@@ -2411,6 +2452,9 @@ window.FITMEAL_DATA = {"kb": {"version": "1.0.0-draft", "updated_at": "2026-12-2
   const LS_API_KEY = "fitmeal_api_config_v1";
   const LS_FB_KEY = "fitmeal_feedback_v1";
 
+  // 公开共享的 Cloudflare Worker 代理地址（不含任何密钥！部署好后填入即可让所有人免填 Key 一键切换在线 API）
+  const DEFAULT_PROXY_URL = "";
+
   const API_PRESETS = {
     deepseek: { baseUrl: "https://api.deepseek.com/v1", model: "deepseek-chat" },
     siliconflow: { baseUrl: "https://api.siliconflow.cn/v1", model: "deepseek-ai/DeepSeek-V3" },
@@ -2442,8 +2486,8 @@ window.FITMEAL_DATA = {"kb": {"version": "1.0.0-draft", "updated_at": "2026-12-2
 
   function loadApiConfig() {
     const def = {
-      enabled: false,
-      userExplicitlyDisabled: false,
+      enabled: false, // 严格默认离线模式
+      proxyUrl: DEFAULT_PROXY_URL,
       baseUrl: "https://api.deepseek.com/v1",
       model: "deepseek-chat",
       apiKey: ""
@@ -2451,14 +2495,29 @@ window.FITMEAL_DATA = {"kb": {"version": "1.0.0-draft", "updated_at": "2026-12-2
     try {
       const raw = localStorage.getItem(LS_API_KEY);
       if (!raw) return def;
-      return { ...def, ...JSON.parse(raw) };
+      const parsed = JSON.parse(raw);
+      return {
+        ...def,
+        ...parsed,
+        // 页面每次打开默认保持离线；仅在本次会话内由用户手动点击切换在线 API
+        enabled: false,
+        proxyUrl: (parsed.proxyUrl || "").trim() || DEFAULT_PROXY_URL
+      };
     } catch (_e) {
       return def;
     }
   }
 
+  function getActiveProxyUrl() {
+    return (state.apiConfig.proxyUrl || DEFAULT_PROXY_URL || "").trim().replace(/\/$/, "");
+  }
+
   function hasEffectiveOnlineKey() {
-    return Boolean(state.apiConfig.apiKey || (state.serverProxy.available && state.serverProxy.keyConfigured));
+    return Boolean(
+      getActiveProxyUrl() ||
+      state.apiConfig.apiKey ||
+      (state.serverProxy.available && state.serverProxy.keyConfigured)
+    );
   }
 
   function isOnlineModeActive() {
@@ -2468,9 +2527,13 @@ window.FITMEAL_DATA = {"kb": {"version": "1.0.0-draft", "updated_at": "2026-12-2
   function updateServerProxyBanner() {
     const el = $("serverProxyStatus");
     if (!el) return;
-    if (state.serverProxy.available && state.serverProxy.keyConfigured) {
+    const remoteProxy = getActiveProxyUrl();
+    if (remoteProxy) {
       el.className = "inline-notice ok";
-      el.textContent = "已检测到本地 .env 中的 API Key（由 web/server.py 安全转发，无需在网页重复填写）。";
+      el.textContent = `已配置共享安全代理（${remoteProxy}）：默认仍保持离线模式，点击顶部「在线 API」即可免填 Key 使用。`;
+    } else if (state.serverProxy.available && state.serverProxy.keyConfigured) {
+      el.className = "inline-notice ok";
+      el.textContent = "已检测到本地 .env 中的 API Key（由 web/server.py 安全转发）：默认保持离线，点击顶部「在线 API」即可启用。";
     } else if (state.serverProxy.available) {
       el.className = "inline-notice warn";
       el.textContent = "已连接本地代理 web/server.py（免跨域）；暂未检测到 .env Key，可在下方直接填写或写入项目根目录 .env。";
@@ -2481,6 +2544,30 @@ window.FITMEAL_DATA = {"kb": {"version": "1.0.0-draft", "updated_at": "2026-12-2
   }
 
   async function detectServerProxy() {
+    const remoteProxy = getActiveProxyUrl();
+    if (remoteProxy) {
+      try {
+        const resp = await fetch(`${remoteProxy}/api/config`, { cache: "no-store" });
+        if (resp.ok) {
+          const cfg = await resp.json();
+          if (cfg && cfg.proxyAvailable) {
+            state.serverProxy = {
+              available: true,
+              keyConfigured: Boolean(cfg.serverKeyConfigured),
+              baseUrl: "",
+              model: cfg.model || "deepseek-chat",
+              provider: cfg.provider || "cloudflare-worker"
+            };
+            updateServerProxyBanner();
+            updateModeBadge();
+            return;
+          }
+        }
+      } catch (_err) {
+        // 忽略探测异常，仍保持离线默认模式
+      }
+    }
+
     if (window.location.protocol !== "http:" && window.location.protocol !== "https:") {
       return;
     }
@@ -2497,12 +2584,7 @@ window.FITMEAL_DATA = {"kb": {"version": "1.0.0-draft", "updated_at": "2026-12-2
       };
       if (!state.apiConfig.baseUrl) state.apiConfig.baseUrl = state.serverProxy.baseUrl;
       if (!state.apiConfig.model) state.apiConfig.model = state.serverProxy.model;
-      // 若 .env 已配 Key 且用户没有主动关掉在线模式，自动启用代理模式
-      if (state.serverProxy.keyConfigured && !state.apiConfig.userExplicitlyDisabled && !state.apiConfig.enabled) {
-        state.apiConfig.enabled = true;
-        state.apiConfig.baseUrl = state.serverProxy.baseUrl;
-        state.apiConfig.model = state.serverProxy.model;
-      }
+      // 注意：遵循“始终默认离线”约定，探测到代理后绝不自动切到在线模式
       updateServerProxyBanner();
       updateModeBadge();
     } catch (_err) {
@@ -2512,13 +2594,40 @@ window.FITMEAL_DATA = {"kb": {"version": "1.0.0-draft", "updated_at": "2026-12-2
 
   async function requestLlmChat(messages, opts) {
     const o = opts || {};
+    const proxyUrl = (o.proxyUrl !== undefined ? o.proxyUrl : getActiveProxyUrl()).trim().replace(/\/$/, "");
     const baseUrl = (o.baseUrl !== undefined ? o.baseUrl : state.apiConfig.baseUrl).trim() || "https://api.deepseek.com/v1";
     const model = (o.model !== undefined ? o.model : state.apiConfig.model).trim() || "deepseek-chat";
     const apiKey = (o.apiKey !== undefined ? o.apiKey : state.apiConfig.apiKey).trim();
     const temperature = o.temperature !== undefined ? o.temperature : 0.2;
-    const maxTokens = o.maxTokens !== undefined ? o.maxTokens : 512;
+    const maxTokens = o.maxTokens !== undefined ? o.maxTokens : 320;
 
-    if (state.serverProxy.available) {
+    // 1. 优先走远程 Cloudflare Worker 共享代理（若未手填自定义 Key）
+    if (proxyUrl && !apiKey) {
+      let resp;
+      try {
+        resp = await fetch(`${proxyUrl}/api/chat`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ messages, temperature, max_tokens: maxTokens })
+        });
+      } catch (netErr) {
+        throw new Error(`无法连接共享代理（${netErr.message}），请检查网络或切换回离线模式。`);
+      }
+      const json = await resp.json().catch(() => ({}));
+      if (!resp.ok || !json.ok) {
+        throw new Error(json.error || `HTTP ${resp.status}`);
+      }
+      return {
+        content: json.content || "",
+        latencyMs: json.latencyMs || 0,
+        model: json.model || model,
+        usage: json.usage || null,
+        via: "worker"
+      };
+    }
+
+    // 2. 其次走本地 server.py 同源代理
+    if (state.serverProxy.available && state.serverProxy.provider !== "cloudflare-worker") {
       const resp = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -2537,8 +2646,9 @@ window.FITMEAL_DATA = {"kb": {"version": "1.0.0-draft", "updated_at": "2026-12-2
       };
     }
 
+    // 3. 最后走浏览器直连（用户自填 Key）
     if (!apiKey) {
-      throw new Error("未填写 API Key（双击 file:// 打开时需在弹窗填入 Key，或改用 python web/server.py 读取 .env）");
+      throw new Error("未配置共享代理或 API Key。请点击「API 设置」填入 Key，或配置 Cloudflare Worker 代理地址。");
     }
     const t0 = performance.now();
     let resp;
@@ -2552,7 +2662,7 @@ window.FITMEAL_DATA = {"kb": {"version": "1.0.0-draft", "updated_at": "2026-12-2
         body: JSON.stringify({ model, temperature, max_tokens: maxTokens, messages })
       });
     } catch (netErr) {
-      throw new Error(`直连失败（${netErr.message}）。若遇浏览器跨域限制，请运行 python web/server.py 启动本地代理后访问。`);
+      throw new Error(`直连失败（${netErr.message}）。若遇浏览器跨域限制，请使用共享代理或本地 python web/server.py。`);
     }
     if (!resp.ok) {
       const errText = await resp.text().catch(() => "");
@@ -2606,18 +2716,13 @@ window.FITMEAL_DATA = {"kb": {"version": "1.0.0-draft", "updated_at": "2026-12-2
   }
 
   function updateModeBadge() {
-    const badge = $("modeBadge");
-    const text = $("modeBadgeText");
-    if (isOnlineModeActive()) {
-      badge.classList.remove("mode-offline");
-      badge.classList.add("mode-online");
-      const suffix = state.serverProxy.available ? " · 本地代理" : " · 直连";
-      text.textContent = `在线 API 实时模式（${state.apiConfig.model || "custom"}${suffix}）`;
-    } else {
-      badge.classList.remove("mode-online");
-      badge.classList.add("mode-offline");
-      text.textContent = "离线精准查库演算模式（无 API）";
-    }
+    const offBtn = $("toggleOfflineBtn");
+    const onBtn = $("toggleOnlineBtn");
+    if (!offBtn || !onBtn) return;
+    const online = isOnlineModeActive();
+    offBtn.classList.toggle("active-offline", !online);
+    onBtn.classList.toggle("active-online", online);
+    onBtn.textContent = online ? `在线 API（${state.apiConfig.model || "DeepSeek"}）` : "在线 API";
   }
 
   function getBudgetState() {
@@ -3194,6 +3299,7 @@ window.FITMEAL_DATA = {"kb": {"version": "1.0.0-draft", "updated_at": "2026-12-2
     const openApi = () => {
       updateServerProxyBanner();
       $("apiEnabledToggle").checked = Boolean(state.apiConfig.enabled);
+      $("apiProxyUrl").value = state.apiConfig.proxyUrl || DEFAULT_PROXY_URL || "";
       $("apiBaseUrl").value = state.apiConfig.baseUrl || state.serverProxy.baseUrl || "https://api.deepseek.com/v1";
       $("apiModel").value = state.apiConfig.model || state.serverProxy.model || "deepseek-chat";
       $("apiKeyInput").value = state.apiConfig.apiKey || "";
@@ -3202,7 +3308,21 @@ window.FITMEAL_DATA = {"kb": {"version": "1.0.0-draft", "updated_at": "2026-12-2
       $("apiModal").classList.remove("hidden");
     };
     $("openApiBtn").addEventListener("click", openApi);
-    $("modeBadge").addEventListener("click", openApi);
+    $("toggleOfflineBtn").addEventListener("click", () => {
+      state.apiConfig.enabled = false;
+      updateModeBadge();
+      showToast("已切换至离线精准查库演算模式");
+    });
+    $("toggleOnlineBtn").addEventListener("click", () => {
+      if (hasEffectiveOnlineKey()) {
+        state.apiConfig.enabled = true;
+        updateModeBadge();
+        showToast("已切换至在线 API 实时模式");
+      } else {
+        openApi();
+        showToast("请先配置共享代理地址或填入你的 API Key");
+      }
+    });
 
     document.querySelectorAll("[data-preset]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -3225,6 +3345,7 @@ window.FITMEAL_DATA = {"kb": {"version": "1.0.0-draft", "updated_at": "2026-12-2
         const out = await requestLlmChat(
           [{ role: "user", content: "请只回复OK" }],
           {
+            proxyUrl: $("apiProxyUrl").value.trim(),
             baseUrl: $("apiBaseUrl").value.trim(),
             model: $("apiModel").value.trim(),
             apiKey: $("apiKeyInput").value.trim(),
@@ -3232,8 +3353,9 @@ window.FITMEAL_DATA = {"kb": {"version": "1.0.0-draft", "updated_at": "2026-12-2
             maxTokens: 16
           }
         );
+        const viaLabel = out.via === "worker" ? "Cloudflare 代理" : (out.via === "proxy" ? "本地代理" : "浏览器直连");
         box.className = "inline-notice ok";
-        box.textContent = `连接成功！模型：${out.model} · 耗时：${out.latencyMs} ms · 通道：${out.via === "proxy" ? "本地代理" : "浏览器直连"} · 回复：${(out.content || "").trim().slice(0, 30)}`;
+        box.textContent = `连接成功！模型：${out.model} · 耗时：${out.latencyMs} ms · 通道：${viaLabel} · 回复：${(out.content || "").trim().slice(0, 30)}`;
       } catch (err) {
         box.className = "inline-notice danger";
         box.textContent = `连接失败：${err.message}`;
@@ -3255,35 +3377,39 @@ window.FITMEAL_DATA = {"kb": {"version": "1.0.0-draft", "updated_at": "2026-12-2
 
     $("saveApiBtn").addEventListener("click", () => {
       const wantEnabled = $("apiEnabledToggle").checked;
+      const proxyUrl = $("apiProxyUrl").value.trim();
       const apiKey = $("apiKeyInput").value.trim();
-      const canUseProxyKey = Boolean(state.serverProxy.available && state.serverProxy.keyConfigured);
+      const canUseServerKey = Boolean(proxyUrl || (state.serverProxy.available && state.serverProxy.keyConfigured));
       const cfg = {
         enabled: wantEnabled,
-        userExplicitlyDisabled: !wantEnabled,
+        proxyUrl,
         baseUrl: $("apiBaseUrl").value.trim() || "https://api.deepseek.com/v1",
         model: $("apiModel").value.trim() || "deepseek-chat",
         apiKey
       };
-      if (cfg.enabled && !apiKey && !canUseProxyKey) {
-        showToast("已保存；因未填 Key 且未配置 .env，仍保持离线精准查库模式");
+      if (cfg.enabled && !apiKey && !canUseServerKey) {
+        showToast("已保存；因未配共享代理或 Key，仍保持离线模式");
         cfg.enabled = false;
       } else {
-        showToast(cfg.enabled ? "已切换至在线 API 实时模式" : "已保存为离线精准查库模式");
+        showToast(cfg.enabled ? "已切换至在线 API 实时模式" : "已保存（默认保持离线模式）");
       }
       saveApiConfig(cfg);
+      updateServerProxyBanner();
       $("apiModal").classList.add("hidden");
     });
 
     $("clearApiKeyBtn").addEventListener("click", () => {
       saveApiConfig({
         enabled: false,
-        userExplicitlyDisabled: true,
+        proxyUrl: DEFAULT_PROXY_URL,
         baseUrl: "https://api.deepseek.com/v1",
         model: "deepseek-chat",
         apiKey: ""
       });
       $("apiEnabledToggle").checked = false;
+      $("apiProxyUrl").value = DEFAULT_PROXY_URL;
       $("apiKeyInput").value = "";
+      updateServerProxyBanner();
       $("apiModal").classList.add("hidden");
       showToast("已清空浏览器 Key 并切回离线模式");
     });

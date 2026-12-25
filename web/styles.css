@@ -103,6 +103,43 @@ html, body {
   gap: 8px;
 }
 
+.mode-toggle {
+  display: inline-flex;
+  align-items: center;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.mode-toggle-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.mode-toggle-btn.active-offline {
+  background: var(--primary);
+  color: #fff;
+}
+
+.mode-toggle-btn.active-online {
+  background: #2563eb;
+  color: #fff;
+}
+
+.mode-toggle-btn:hover:not(.active-offline):not(.active-online) {
+  color: var(--text);
+}
+
 .mode-badge {
   display: inline-flex;
   align-items: center;

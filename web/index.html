@@ -18,10 +18,10 @@
         </div>
       </div>
       <div class="topbar-actions">
-        <button id="modeBadge" type="button" class="mode-badge mode-offline" title="点击配置或切换在线 API">
-          <span class="dot"></span>
-          <span id="modeBadgeText">离线精准查库演算模式（无 API）</span>
-        </button>
+        <div class="mode-toggle" role="group" aria-label="切换运行模式">
+          <button id="toggleOfflineBtn" type="button" class="mode-toggle-btn active-offline">离线模式（默认）</button>
+          <button id="toggleOnlineBtn" type="button" class="mode-toggle-btn">在线 API</button>
+        </div>
         <button id="openKbBtn" type="button" class="btn btn-ghost">营养库速查 (60)</button>
         <button id="openApiBtn" type="button" class="btn btn-ghost">API 设置</button>
       </div>
@@ -254,7 +254,11 @@
           <span>启用在线 API 实时补充建议模式</span>
         </label>
         <label class="field-block">
-          <span>Base URL</span>
+          <span>共享代理地址（Cloudflare Worker URL，可选）</span>
+          <input id="apiProxyUrl" type="url" placeholder="https://你的worker.workers.dev（部署后填此项，访客免填 Key）">
+        </label>
+        <label class="field-block">
+          <span>Base URL（直连或本地代理时使用）</span>
           <input id="apiBaseUrl" type="text" placeholder="https://api.deepseek.com/v1" value="https://api.deepseek.com/v1">
         </label>
         <label class="field-block">
