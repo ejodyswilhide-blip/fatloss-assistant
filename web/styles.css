@@ -1027,6 +1027,46 @@ details.swap-details summary::-webkit-details-marker {
   margin-bottom: 14px;
 }
 
+details.breakdown-details summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+details.breakdown-details summary::-webkit-details-marker {
+  display: none;
+}
+
+details.breakdown-details summary .breakdown-summary-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+details.breakdown-details summary .breakdown-summary-left::before {
+  content: "▸";
+  display: inline-block;
+  color: var(--amber);
+  transition: transform 0.15s ease;
+}
+
+details.breakdown-details[open] summary .breakdown-summary-left::before {
+  transform: rotate(90deg);
+}
+
+details.breakdown-details .breakdown-body {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--border);
+}
+
 .estimate-box {
   background: var(--amber-bg);
   border: 1px solid var(--amber-border);

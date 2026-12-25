@@ -367,7 +367,7 @@
     const pct = rem > 0 ? Math.min(100, Math.round((summary.totalKcal / rem) * 100)) : 100;
 
     const unmatchedHtml = res.unmatchedSegments && res.unmatchedSegments.length
-      ? `<div class="inline-notice warn" style="margin-bottom:14px;"><strong>部分未收录提示：</strong>「${res.unmatchedSegments.map(escapeHtml).join("、")}」未在 60 条营养参考库中命中，已如实跳过且未编造数值；下方合计仅含已命中条目。</div>`
+      ? `<div class="inline-notice warn" style="margin-bottom:14px;"><strong>部分未收录提示：</strong>「${res.unmatchedSegments.map(escapeHtml).join("、")}」未在 80 条营养参考库中命中，已如实跳过且未编造数值；下方合计仅含已命中条目。</div>`
       : "";
 
     const warningHtml = res.budgetWarning
@@ -460,7 +460,7 @@
 
       <section class="card">
         <div class="card-head">
-          <h3>命中的 60 条营养库依据（${res.entries.length} 条）</h3>
+          <h3>命中的 80 条营养库依据（${res.entries.length} 条）</h3>
           <span class="card-sub">可点击倍率实时重算份量</span>
         </div>
         <div class="evidence-list">${evidenceCards}</div>
@@ -619,11 +619,11 @@
 
     const aiActionHtml = isOnlineModeActive()
       ? ""
-      : `<div style="margin-top:12px;"><button id="guardrailAskAiBtn" type="button" class="btn btn-primary">切到在线 API，让 DeepSeek 按食材拆解区间</button></div>`;
+      : `<div style="margin-top:12px;"><button id="guardrailAskAiBtn" type="button" class="btn btn-primary">⚡ 用 DeepSeek 实时拆解估算（免填 Key）</button></div>`;
 
     const defBd = res.suggestedBreakdown || { staple: "one", protein: "light", veggie: "normal", oil: "normal" };
 
-    // 橙色柔护栏 + 相近菜品参考 + 智能预选 4 步拆解器 + 可选在线 API 防幻觉估算
+    // 橙色柔护栏 + 顶置 DeepSeek 实时拆解 + 相近菜品参考 + 可折叠 4 步拆解器
     $("guardrailContent").innerHTML = `
       <div class="guard-banner amber">
         <span class="pill pill-amber">橙色柔护栏 · ${escapeHtml(rule.id || "")} · ${escapeHtml(rule.name || "防幻觉保护")}</span>
@@ -634,47 +634,51 @@
       </div>
       ${similarHtml}
       <section class="card">
-        <div class="card-head">
-          <h3>手动 4 步食材拆解估算器（已按菜名智能预选）</h3>
-          <span class="pill pill-amber">仅输出粗略范围，非精确个位数</span>
-        </div>
-        <div class="breakdown-grid">
-          <label class="field-block">
-            <span>① 主食份量</span>
-            <select id="bdStaple">
-              <option value="none" ${defBd.staple === "none" ? "selected" : ""}>不加主食</option>
-              <option value="half" ${defBd.staple === "half" ? "selected" : ""}>半拳头主食（约 75g 米饭/半份粉面）</option>
-              <option value="one" ${defBd.staple === "one" ? "selected" : ""}>1 拳头主食（约 150g 米饭/常规粉面）</option>
-              <option value="two" ${defBd.staple === "two" ? "selected" : ""}>2 拳头主食（大份米饭/加面）</option>
-            </select>
-          </label>
-          <label class="field-block">
-            <span>② 蛋白肉蛋豆</span>
-            <select id="bdProtein">
-              <option value="none" ${defBd.protein === "none" ? "selected" : ""}>几乎无肉蛋豆</option>
-              <option value="light" ${defBd.protein === "light" ? "selected" : ""}>1 掌心低脂蛋白（瘦肉/鸡胸/虾/豆腐）</option>
-              <option value="mixed" ${defBd.protein === "mixed" ? "selected" : ""}>混合肉蛋丸子（含鱼丸/油豆泡/带皮肉）</option>
-              <option value="double" ${defBd.protein === "double" ? "selected" : ""}>2 掌心高蛋白（大份肉蛋）</option>
-            </select>
-          </label>
-          <label class="field-block">
-            <span>③ 蔬菜量与吸油度</span>
-            <select id="bdVeggie">
-              <option value="few" ${defBd.veggie === "few" ? "selected" : ""}>少量蔬菜（&lt; 1 捧）</option>
-              <option value="normal" ${defBd.veggie === "normal" ? "selected" : ""}>常规蔬菜（1–2 捧叶菜/菇类）</option>
-              <option value="lot" ${defBd.veggie === "lot" ? "selected" : ""}>大量吸油蔬菜（油豆泡/茄子/金针菇多）</option>
-            </select>
-          </label>
-          <label class="field-block">
-            <span>④ 汤底油脂 / 酱汁等级</span>
-            <select id="bdOil">
-              <option value="clear" ${defBd.oil === "clear" ? "selected" : ""}>清汤/白灼不喝汤（少油）</option>
-              <option value="normal" ${defBd.oil === "normal" ? "selected" : ""}>食堂常规炒油/少量酱汁</option>
-              <option value="heavy" ${defBd.oil === "heavy" ? "selected" : ""}>重油红油/麻酱汤底（且部分喝汤）</option>
-            </select>
-          </label>
-        </div>
-        <div id="bdOutput" class="estimate-box"></div>
+        <details class="breakdown-details">
+          <summary>
+            <span class="breakdown-summary-left">手动 4 步食材拆解估算器（已按菜名智能预选）</span>
+            <span id="bdSummaryRange" class="pill pill-amber">粗估中...</span>
+          </summary>
+          <div class="breakdown-body">
+            <div class="breakdown-grid">
+              <label class="field-block">
+                <span>① 主食份量</span>
+                <select id="bdStaple">
+                  <option value="none" ${defBd.staple === "none" ? "selected" : ""}>不加主食</option>
+                  <option value="half" ${defBd.staple === "half" ? "selected" : ""}>半拳头主食（约 75g 米饭/半份粉面）</option>
+                  <option value="one" ${defBd.staple === "one" ? "selected" : ""}>1 拳头主食（约 150g 米饭/常规粉面）</option>
+                  <option value="two" ${defBd.staple === "two" ? "selected" : ""}>2 拳头主食（大份米饭/加面）</option>
+                </select>
+              </label>
+              <label class="field-block">
+                <span>② 蛋白肉蛋豆</span>
+                <select id="bdProtein">
+                  <option value="none" ${defBd.protein === "none" ? "selected" : ""}>几乎无肉蛋豆</option>
+                  <option value="light" ${defBd.protein === "light" ? "selected" : ""}>1 掌心低脂蛋白（瘦肉/鸡胸/虾/豆腐）</option>
+                  <option value="mixed" ${defBd.protein === "mixed" ? "selected" : ""}>混合肉蛋丸子（含鱼丸/油豆泡/带皮肉）</option>
+                  <option value="double" ${defBd.protein === "double" ? "selected" : ""}>2 掌心高蛋白（大份肉蛋）</option>
+                </select>
+              </label>
+              <label class="field-block">
+                <span>③ 蔬菜量与吸油度</span>
+                <select id="bdVeggie">
+                  <option value="few" ${defBd.veggie === "few" ? "selected" : ""}>少量蔬菜（&lt; 1 捧）</option>
+                  <option value="normal" ${defBd.veggie === "normal" ? "selected" : ""}>常规蔬菜（1–2 捧叶菜/菇类）</option>
+                  <option value="lot" ${defBd.veggie === "lot" ? "selected" : ""}>大量吸油蔬菜（油豆泡/茄子/金针菇多）</option>
+                </select>
+              </label>
+              <label class="field-block">
+                <span>④ 汤底油脂 / 酱汁等级</span>
+                <select id="bdOil">
+                  <option value="clear" ${defBd.oil === "clear" ? "selected" : ""}>清汤/白灼不喝汤（少油）</option>
+                  <option value="normal" ${defBd.oil === "normal" ? "selected" : ""}>食堂常规炒油/少量酱汁</option>
+                  <option value="heavy" ${defBd.oil === "heavy" ? "selected" : ""}>重油红油/麻酱汤底（且部分喝汤）</option>
+                </select>
+              </label>
+            </div>
+            <div id="bdOutput" class="estimate-box"></div>
+          </div>
+        </details>
       </section>
     `;
 
@@ -708,6 +712,10 @@
         veggie: $("bdVeggie").value,
         oil: $("bdOil").value
       });
+      const summaryRange = $("bdSummaryRange");
+      if (summaryRange) {
+        summaryRange.textContent = `展开调整 · 当前粗估 ${est.minKcal} – ${est.maxKcal} kcal`;
+      }
       $("bdOutput").innerHTML = `
         <div>粗略热量估算区间（非精确值）：</div>
         <div class="estimate-range">${est.minKcal} – ${est.maxKcal} kcal</div>
@@ -734,12 +742,17 @@
     $("guardrailApiStatus").className = "pill pill-outline";
     $("guardrailApiBody").textContent = "正在通过安全代理调用 DeepSeek 按食材拆解合理区间...";
 
+    const budget = res.budget || getBudgetState();
     const sysPrompt =
-      "你是「食堂/外卖减脂点餐与热量防幻觉助手（轻膳守卫）」。当前用户输入了未收录在本地营养库或分量模糊的餐食。" +
-      "请严格遵守防幻觉原则：1）明确说明这不是精确官方测量值，绝不报精确到个位数的热量；" +
-      "2）按常见校园份量把主要食材拆开，给出合理的热量区间（kcal）和蛋白质区间（g）；" +
-      "3）给 2 条立刻能做的减脂点餐/控油避坑建议。总字数控制在 220 字内，简洁清晰。";
-    const userMsg = `我想吃：${res.query || res.matchedTerm}。请按食材拆解并给出参考区间与避坑建议。`;
+      "你是「食堂/外卖减脂点餐与热量防幻觉助手（轻膳守卫）」。用户输入了未收录在本地 80 条营养参考库或分量模糊的餐食。" +
+      "请严格遵守防幻觉规则，按以下 3 段简洁输出（总字数 ≤ 240 字，不要 markdown 表格）：\n" +
+      "1）【预算结论】对比用户本顿剩余热量与蛋白缺口，一句话说明合不合适、是否容易超标；\n" +
+      "2）【食材拆解区间】按常见校园份量拆开主要食材，给出热量区间（kcal）和蛋白区间（g），严禁报精确到个位数的热量，并注明“非官方检测值”；\n" +
+      "3）【避坑建议】给 2 条立刻能做的控油/点餐调整建议。";
+    const userMsg =
+      `我想吃：${res.query || res.matchedTerm}。` +
+      `我本顿剩余预算 ${budget.remainingKcal} kcal，蛋白缺口 ${budget.proteinGap} g。` +
+      `请按 3 段格式给出拆解区间与建议。`;
 
     try {
       const out = await requestLlmChat(

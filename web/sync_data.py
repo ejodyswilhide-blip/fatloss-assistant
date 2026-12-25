@@ -61,33 +61,38 @@ def main() -> int:
     engine = ENGINE_JS.read_text(encoding="utf-8")
     app = APP_JS.read_text(encoding="utf-8")
 
-    html_portable = html.replace(
-        '<link rel="stylesheet" href="styles.css">',
-        f"<style>\n{css}\n</style>",
+    html_portable = re.sub(
+        r'<link\s+rel="stylesheet"\s+href="styles\.css(?:\?[^"]*)?">',
+        lambda _m: f"<style>\n{css}\n</style>",
+        html,
     )
-    html_portable = html_portable.replace(
-        '<script src="embedded_data.js"></script>',
-        f"<script>\n{escape_inline_script(embedded_js)}\n</script>",
+    html_portable = re.sub(
+        r'<script\s+src="embedded_data\.js(?:\?[^"]*)?"></script>',
+        lambda _m: f"<script>\n{escape_inline_script(embedded_js)}\n</script>",
+        html_portable,
     )
-    html_portable = html_portable.replace(
-        '<script src="engine.js"></script>',
-        f"<script>\n{escape_inline_script(engine)}\n</script>",
+    html_portable = re.sub(
+        r'<script\s+src="engine\.js(?:\?[^"]*)?"></script>',
+        lambda _m: f"<script>\n{escape_inline_script(engine)}\n</script>",
+        html_portable,
     )
-    html_portable = html_portable.replace(
-        '<script src="app.js"></script>',
-        f"<script>\n{escape_inline_script(app)}\n</script>",
+    html_portable = re.sub(
+        r'<script\s+src="app\.js(?:\?[^"]*)?"></script>',
+        lambda _m: f"<script>\n{escape_inline_script(app)}\n</script>",
+        html_portable,
     )
 
-    # 校验无外部本地依赖残留
+    # 校验无外部本地依赖残留（兼容 ?v= 查询参数）
     leftovers = []
-    for needle in ('href="styles.css"', 'src="embedded_data.js"', 'src="engine.js"', 'src="app.js"'):
-        if needle in html_portable:
-            leftovers.append(needle)
+    for asset in ("styles.css", "embedded_data.js", "engine.js", "app.js"):
+        pat = rf'(?:href|src)="{re.escape(asset)}(?:\?[^"]*)?"'
+        if re.search(pat, html_portable):
+            leftovers.append(asset)
     if leftovers:
         print(f"[ERROR] 便携版仍残留未内联引用: {leftovers}")
         return 1
-    if '"F060"' not in html_portable or '"F001"' not in html_portable:
-        print("[ERROR] 便携版未包含完整 60 条营养参考库数据")
+    if '"F080"' not in html_portable or '"F001"' not in html_portable:
+        print("[ERROR] 便携版未包含完整 80 条营养参考库数据")
         return 1
 
     PORTABLE_OUT.write_text(html_portable, encoding="utf-8")

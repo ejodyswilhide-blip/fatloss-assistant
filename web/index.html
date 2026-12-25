@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>轻膳守卫 · FitMeal Guard — 减脂点餐与热量防幻觉助手</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=1.2.0">
 </head>
 <body>
   <div class="app-shell">
@@ -109,7 +109,7 @@
         <!-- 预算推荐说明 -->
         <div id="panelBudget" class="tab-panel">
           <div class="budget-recommend-box">
-            <p>将依据上方设置的 <strong>本顿剩余热量</strong> 与 <strong>蛋白缺口</strong>，在 60 条营养参考库中精确穷举两两不同食物组合，自动推荐 3 套可核对方案：</p>
+            <p>将依据上方设置的 <strong>本顿剩余热量</strong> 与 <strong>蛋白缺口</strong>，在 80 条营养参考库中精确穷举两两不同食物组合，自动推荐 3 套可核对方案：</p>
             <ul>
               <li><strong>高蛋白优选</strong>：不超剩余预算的前提下蛋白质最高</li>
               <li><strong>均衡正餐</strong>：主食 + 优质蛋白菜品搭配，低/中油风险优先</li>
@@ -187,8 +187,6 @@
         <div id="guardrailMeta" class="meta-tag"></div>
       </div>
 
-      <div id="guardrailContent"></div>
-
       <!-- 橙色柔护栏：在线 API 防幻觉拆解建议区（红色强阻断绝不显示、绝不调用） -->
       <div id="guardrailApiBox" class="card api-card hidden">
         <div class="card-head">
@@ -197,15 +195,17 @@
         </div>
         <div id="guardrailApiBody" class="api-body"></div>
       </div>
+
+      <div id="guardrailContent"></div>
     </section>
 
     <footer class="footer">
       <p>营养参考值来自《中国食物成分表（标准版第6版）》《中国居民膳食指南（2022）》及公开营养标签，仅作健康成年人选餐参考，不替代医生或注册营养师诊断。</p>
-      <p class="footer-ver">版本 v1.0 · 阶段 3 双模式可交互 Demo（60 条结构化营养库 + 5 类前置防幻觉/安全规则）</p>
+      <p class="footer-ver">版本 v1.2 · 80 条结构化营养库 + 5 类前置安全规则 + DeepSeek 库外食材拆解</p>
     </footer>
   </div>
 
-  <!-- 60 菜营养库速查弹窗 -->
+  <!-- 80 菜营养库速查弹窗 -->
   <div id="kbModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="kbModalTitle">
     <div class="modal-backdrop" data-close-modal="kbModal"></div>
     <div class="modal-panel modal-wide">
@@ -293,8 +293,8 @@
 
   <div id="toast" class="toast hidden" role="status"></div>
 
-  <script src="embedded_data.js"></script>
-  <script src="engine.js"></script>
-  <script src="app.js"></script>
+  <script src="embedded_data.js?v=1.2.0"></script>
+  <script src="engine.js?v=1.2.0"></script>
+  <script src="app.js?v=1.2.0"></script>
 </body>
 </html>
