@@ -7,6 +7,21 @@ API_BASE_URL = "https://api.deepseek.com/v1"
 API_MODEL = "deepseek-chat"
 ALLOWED_ORIGINS = "https://ejodyswilhide-blip.github.io"
 
+[observability]
+enabled = true
+head_sampling_rate = 1
+
+[observability.logs]
+enabled = true
+invocation_logs = true
+persist = true
+head_sampling_rate = 1
+
+[observability.traces]
+enabled = true
+persist = true
+head_sampling_rate = 1
+
 # 敏感密钥切勿写在此文件！请用以下方式添加 Secret：
 # 方式一（网页控制台）：Settings -> Variables and Secrets -> Add Secret -> DEEPSEEK_API_KEY
 # 方式二（命令行）：npx wrangler secret put DEEPSEEK_API_KEY

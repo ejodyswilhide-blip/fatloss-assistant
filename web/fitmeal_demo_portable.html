@@ -2452,8 +2452,8 @@ window.FITMEAL_DATA = {"kb": {"version": "1.0.0-draft", "updated_at": "2026-12-2
   const LS_API_KEY = "fitmeal_api_config_v1";
   const LS_FB_KEY = "fitmeal_feedback_v1";
 
-  // 公开共享的 Cloudflare Worker 代理地址（不含任何密钥！部署好后填入即可让所有人免填 Key 一键切换在线 API）
-  const DEFAULT_PROXY_URL = "";
+  // 公开共享的 Cloudflare Worker 代理地址（不含任何密钥！所有人打开默认离线，可一键切换在线 DeepSeek API）
+  const DEFAULT_PROXY_URL = "https://fitmeal-guard-proxy.ejodyswilhide.workers.dev";
 
   const API_PRESETS = {
     deepseek: { baseUrl: "https://api.deepseek.com/v1", model: "deepseek-chat" },

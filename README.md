@@ -2,7 +2,8 @@
 
 > **在线体验（GitHub Pages）**：https://ejodyswilhide-blip.github.io/fatloss-assistant/  
 > **GitHub 仓库**：https://github.com/ejodyswilhide-blip/fatloss-assistant  
-> *说明：公开在线版默认运行**离线精准查库演算模式**，不含任何内置 API Key（防盗刷）；访客可在右上角「API 设置」按需填入自己的 Key，或在本地 `.env` + `python web/server.py` 启用安全代理实时模式。*
+> **共享 API 代理（Cloudflare Worker，零密钥泄露）**：`https://fitmeal-guard-proxy.ejodyswilhide.workers.dev`  
+> *说明：公开在线版**默认运行离线精准查库演算模式**；点击顶部「在线 API」即可通过 Cloudflare Worker 安全代理免填 Key 调用 DeepSeek（API Key 仅保存在服务端加密 Secret 中）。*
 
 个人 AI 产品全流程实操项目：围绕大学生减脂期吃食堂、点外卖“算不清热量与蛋白质、问通用大模型易编造精确大卡或给出极端节食建议”的痛点，跑通 **需求调研与竞品缺陷实测 → 轻 PRD 与墨刀原型 → 结构化营养知识库与安全拒答策略 → 15 题 V1 vs V2 量化评测与 Badcase 闭环 → 双模式 Web Demo 与真人试用复盘**。
 
